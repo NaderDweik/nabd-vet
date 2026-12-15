@@ -42,6 +42,7 @@ export const meta: DemoMeta = {
       'Installable app that opens without a connection',
       'Privacy centre: see, export, restore or delete everything saved on the device',
       'Pet sessions: live places for the next two weeks, from the site\'s own API',
+      'Session booking with a code in one short form',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -67,6 +68,7 @@ export const meta: DemoMeta = {
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
       'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
       'جلسات الحيوانات: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
+      'حجز الجلسات بنموذج قصير مع رمز للحجز',
     ],
   },
   views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'passport', 'sitter', 'year', 'comfort', 'offline', 'privacy', 'sessions'],
