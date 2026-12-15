@@ -1,0 +1,144 @@
+---
+// "Can my pet eat this?" search. Logic lives in logic.ts; this file is markup, script and styles.
+import { strings } from './strings';
+import { SPECIES } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const EMERGENCY_TEL = 'tel:+962795550199';
+---
+
+<section class="nv-view nv-food" data-view="food" data-nv-food aria-labelledby="nv-h-food" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-food" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <div class="nv-food__bar">
+      <div class="nv-field nv-food__search">
+        <label for="nv-food-q">{s.search}</label>
+        <input id="nv-food-q" type="search" maxlength="60" autocomplete="off" spellcheck="false" placeholder={s.placeholder} data-nv-food-q />
+      </div>
+      <fieldset class="nv-food__species">
+        <legend>{s.species}</legend>
+        <div class="nv-food__chips">
+          {SPECIES.map((sp, i) => (
+            <label class="nv-food__chip">
+              <input type="radio" name="nv-food-sp" value={sp} checked={i === 0} data-nv-food-sp />
+              <span>{s.sp[sp]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+
+    <p class="nv-summary nv-food__count" data-nv-food-count aria-live="polite">{s.count} <span data-nv-food-n>0</span></p>
+
+    <ol class="nv-food__list" data-nv-food-list></ol>
+    <p class="nv-empty" data-nv-food-empty hidden>{s.none}</p>
+
+    <div class="nv-banner nv-banner--emergency nv-food__sos" data-nv-food-sos hidden>
+      <p>{s.sos}</p>
+      <a class="nv-btn nv-btn--sun" href={EMERGENCY_TEL}>{s.sosCall}: <span dir="ltr">+962 79 555 0199</span></a>
+    </div>
+
+    <p class="nv-muted nv-disclaimer">{s.disclaimer}</p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { lookup, type Result, type Species } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-food]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const input = root.querySelector<HTMLInputElement>('[data-nv-food-q]');
+    const list = root.querySelector<HTMLElement>('[data-nv-food-list]');
+    const count = root.querySelector<HTMLElement>('[data-nv-food-n]');
+    const empty = root.querySelector<HTMLElement>('[data-nv-food-empty]');
+    const sos = root.querySelector<HTMLElement>('[data-nv-food-sos]');
+    if (!input || !list || !count || !empty || !sos) return;
+
+    const selected = (): Species => {
+      const checked = root.querySelector<HTMLInputElement>('[data-nv-food-sp]:checked');
+      return (checked?.value as Species) || 'dog';
+    };
+
+    const row = (r: Result): HTMLElement => {
+      const li = document.createElement('li');
+      li.className = `nv-food__item is-${r.verdict}`;
+
+      const head = document.createElement('div');
+      head.className = 'nv-food__head';
+      const name = document.createElement('h3');
+      name.className = 'nv-food__name';
+      name.textContent = r.name[lang];
+      const badge = document.createElement('span');
+      badge.className = `nv-food__badge is-${r.verdict}`;
+      badge.textContent = s.verdict[r.verdict];
+      head.append(name, badge);
+
+      const amount = document.createElement('p');
+      amount.className = 'nv-food__amount';
+      amount.textContent = r.amount[lang];
+      const note = document.createElement('p');
+      note.className = 'nv-food__note';
+      note.textContent = r.note[lang];
+
+      li.append(head, amount, note);
+      return li;
+    };
+
+    const render = () => {
+      const rows = lookup(input.value, selected());
+      list.textContent = '';
+      for (const r of rows) list.append(row(r));
+      count.textContent = String(rows.length);
+      empty.hidden = rows.length > 0;
+      sos.hidden = !rows.some((r) => r.urgent);
+    };
+
+    input.addEventListener('input', render);
+    root.querySelectorAll<HTMLInputElement>('[data-nv-food-sp]').forEach((radio) => radio.addEventListener('change', render));
+    render();
+  }
+</script>
+
+<style is:global>
+  .nv-food__bar { display: grid; gap: 18px; margin-top: 8px; }
+  .nv-food__search { max-width: 560px; }
+  .nv-food__species { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .nv-food__species legend { font-weight: 700; color: var(--ink); font-size: 0.95rem; margin-bottom: 8px; padding: 0; }
+  .nv-food__chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .nv-food__chip { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 18px; border: 2px solid var(--line); border-radius: 999px; background: var(--paper); cursor: pointer; font-weight: 700; color: var(--ink-2); transition: background 0.2s, border-color 0.2s; }
+  .nv-food__chip:hover { border-color: var(--leaf); }
+  .nv-food__chip input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .nv-food__chip:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+  .nv-food__chip:has(input:focus-visible) { outline: 3px solid var(--leaf); outline-offset: 3px; }
+  .nv-food__count { margin-top: 22px; display: inline-block; }
+  .nv-food__list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+  .nv-food__item { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; border-inline-start: 6px solid var(--leaf); display: grid; gap: 6px; }
+  .nv-food__item.is-avoid { border-inline-start-color: #b42318; }
+  .nv-food__item.is-treat { border-inline-start-color: var(--sun); }
+  .nv-food__item.is-unknown { border-inline-start-color: var(--line); }
+  .nv-food__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+  .nv-food__name { font-size: 1.15rem; }
+  .nv-food__badge { font-size: 0.85rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--sky-2); color: var(--ink-2); white-space: nowrap; }
+  .nv-food__badge.is-avoid { background: #b42318; color: #fff; }
+  .nv-food__badge.is-treat { background: var(--sun-2); color: var(--ink-2); }
+  .nv-food__badge.is-safe { background: var(--leaf-ink); color: #fff; }
+  .nv-food__badge.is-unknown { background: #eef3f1; color: var(--ink-2); }
+  .nv-food__amount { color: var(--ink-2); font-weight: 600; }
+  .nv-food__note { color: var(--muted); font-size: 0.95rem; }
+  .nv-food__sos { margin-top: 18px; }
+  .nv-food__sos .nv-btn { margin-top: 12px; }
+  @media (min-width: 700px) {
+    .nv-food__bar { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  }
+  .nv-food__link { margin-top: 14px; }
+</style>
