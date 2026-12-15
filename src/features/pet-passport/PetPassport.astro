@@ -1,0 +1,244 @@
+---
+// Pet passport: a printable sheet per saved pet, with a photo box, vaccines, recent weights and a microchip number. Rules live in logic.ts.
+import { en, ar } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="nv-view nv-pass" data-view="passport" aria-labelledby="nv-h-pass" hidden>
+  <div class="nv-wrap" data-nv-pass data-lang={lang}>
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-pass" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+    <p class="nv-note nv-note--box">{s.disclaimer}</p>
+
+    <p class="nv-panel nv-pass__nopets" data-nv-pass-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <div class="nv-pass__grid">
+      <div class="nv-panel nv-pass__form">
+        <div class="nv-field">
+          <label for="nv-pass-pet">{s.pet}</label>
+          <select id="nv-pass-pet" data-nv-pass-pet></select>
+        </div>
+        <div class="nv-field">
+          <label for="nv-pass-chip">{s.chip}</label>
+          <input id="nv-pass-chip" dir="ltr" type="text" inputmode="numeric" maxlength="20" autocomplete="off" aria-describedby="nv-pass-chiphint nv-pass-chiperr" data-nv-pass-chip />
+          <p class="nv-muted" id="nv-pass-chiphint">{s.chipHint}</p>
+          <p class="nv-err" id="nv-pass-chiperr" data-nv-pass-chiperr hidden></p>
+        </div>
+        <button class="nv-btn nv-btn--ink nv-pass__print" type="button" data-nv-pass-print>{s.print}</button>
+        <p class="nv-muted">{s.printNote}</p>
+        <p class="nv-sr" aria-live="polite" data-nv-pass-msg></p>
+      </div>
+
+      <article class="nv-panel nv-pass__sheet" data-nv-pass-sheet aria-labelledby="nv-pass-sheeth" hidden>
+        <p class="nv-pass__clinic">{s.clinic}</p>
+        <h2 class="nv-h2 nv-pass__name" id="nv-pass-sheeth" data-nv-pass-name></h2>
+        <div class="nv-pass__top">
+          <div class="nv-pass__photo">
+            <span>{s.photo}</span>
+          </div>
+          <dl class="nv-pass__facts">
+            <div><dt>{s.species}</dt><dd data-nv-pass-species></dd></div>
+            <div><dt>{s.breed}</dt><dd data-nv-pass-breed></dd></div>
+            <div><dt>{s.birth}</dt><dd><bdi dir="ltr" data-nv-pass-birth></bdi></dd></div>
+            <div><dt>{s.age}</dt><dd data-nv-pass-age></dd></div>
+            <div><dt>{s.weight}</dt><dd><bdi dir="ltr" data-nv-pass-weight></bdi></dd></div>
+            <div><dt>{s.chip}</dt><dd><bdi dir="ltr" data-nv-pass-chipval></bdi></dd></div>
+          </dl>
+        </div>
+        <h3 class="nv-h3">{s.vaxTitle}</h3>
+        <p class="nv-summary" data-nv-pass-vaxsum></p>
+        <div class="nv-pass__scroll">
+          <table class="nv-pass__table">
+            <thead>
+              <tr><th scope="col">{s.vaccine}</th><th scope="col">{s.due}</th><th scope="col">{s.status}</th><th scope="col">{s.given}</th></tr>
+            </thead>
+            <tbody data-nv-pass-vax></tbody>
+          </table>
+        </div>
+        <h3 class="nv-h3">{s.weightsTitle}</h3>
+        <ol class="nv-pass__weights" data-nv-pass-weights></ol>
+        <p class="nv-muted" data-nv-pass-noweights hidden>{s.noWeights}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { chipError, cleanChip, cleanChips, recentWeights, vaccineSummary, type Chips } from './logic';
+  import { ageParts, buildSchedule, cleanDone, cleanPets, cleanWeights, localToday, loadKey, saveKey, type Pet, type WeightEntry } from '../../site/logic';
+  import { content, vaxNames } from '../../site/content';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-pass]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const isAr = root.dataset.lang === 'ar';
+    const s = isAr ? ar : en;
+    const lang = isAr ? 'ar' : 'en';
+    const site = content[lang];
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const petSel = q<HTMLSelectElement>('[data-nv-pass-pet]')!;
+    const chipIn = q<HTMLInputElement>('[data-nv-pass-chip]')!;
+    const chipErr = q<HTMLElement>('[data-nv-pass-chiperr]')!;
+    const sheet = q<HTMLElement>('[data-nv-pass-sheet]')!;
+    const nopets = q<HTMLElement>('[data-nv-pass-nopets]')!;
+    const msg = q<HTMLElement>('[data-nv-pass-msg]')!;
+    const setText = (sel: string, text: string) => { const el = q(sel); if (el) el.textContent = text; };
+
+    let pets: Pet[] = [];
+    let weights: WeightEntry[] = [];
+    let done: Record<string, string> = {};
+    let chips: Chips = {};
+
+    const selected = () => pets.find((p) => p.id === petSel.value);
+
+    const renderSheet = () => {
+      const today = localToday();
+      const pet = selected();
+      sheet.hidden = !pet;
+      if (!pet) return;
+      const doses = buildSchedule(pet, today, done);
+      const sum = vaccineSummary(doses);
+      const age = ageParts(pet.birth, today);
+      const latest = recentWeights(weights, pet.id, 6);
+      setText('[data-nv-pass-name]', pet.name);
+      setText('[data-nv-pass-species]', site.species[pet.species]);
+      setText('[data-nv-pass-breed]', pet.breed.trim() || s.noBreed);
+      setText('[data-nv-pass-birth]', pet.birth);
+      setText('[data-nv-pass-age]', s.ageText(age.years, age.months));
+      setText('[data-nv-pass-weight]', latest[0] ? `${latest[0].kg} ${site.common.kg} (${latest[0].day})` : `${pet.weight} ${site.common.kg}`);
+      setText('[data-nv-pass-chipval]', chips[pet.id] ?? s.noChip);
+      setText('[data-nv-pass-vaxsum]', s.vaxSummary(sum.done, sum.total, sum.overdue));
+
+      const tbody = q<HTMLElement>('[data-nv-pass-vax]')!;
+      tbody.replaceChildren();
+      for (const d of doses) {
+        const tr = document.createElement('tr');
+        const cells: [string, string][] = [
+          [s.vaccine, vaxNames[d.vax][lang]], [s.due, d.dueDay], [s.status, s.statusLabel[d.status]], [s.given, d.doneDay ?? '-'],
+        ];
+        cells.forEach(([label, text]) => { const td = document.createElement('td'); td.dataset.label = label; td.textContent = text; tr.append(td); });
+        tbody.append(tr);
+      }
+
+      const list = q<HTMLElement>('[data-nv-pass-weights]')!;
+      list.replaceChildren();
+      for (const w of latest) {
+        const li = document.createElement('li');
+        const bdi = document.createElement('bdi');
+        bdi.dir = 'ltr';
+        bdi.textContent = `${w.day}: ${w.kg} ${site.common.kg}`;
+        li.append(bdi);
+        list.append(li);
+      }
+      q<HTMLElement>('[data-nv-pass-noweights]')!.hidden = latest.length > 0;
+    };
+
+    const setChipError = (text: string) => {
+      chipErr.textContent = text;
+      chipErr.hidden = text === '';
+      chipIn.setAttribute('aria-invalid', String(text !== ''));
+    };
+
+    const reload = () => {
+      pets = cleanPets(loadKey('pets', []));
+      weights = cleanWeights(loadKey('weights', []));
+      done = cleanDone(loadKey('vax', {}));
+      chips = cleanChips(loadKey('chips', {}));
+      const keep = petSel.value;
+      petSel.replaceChildren();
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : (pets[0]?.id ?? '');
+      nopets.hidden = pets.length > 0;
+      chipIn.value = chips[petSel.value] ?? '';
+      setChipError('');
+      renderSheet();
+    };
+
+    petSel.addEventListener('change', () => {
+      const pet = selected();
+      chipIn.value = pet ? (chips[pet.id] ?? '') : '';
+      setChipError('');
+      renderSheet();
+    });
+
+    chipIn.addEventListener('input', () => {
+      const pet = selected();
+      if (!pet) return;
+      const err = chipError(chipIn.value);
+      if (err) { setChipError(s.chipErr[err]); msg.textContent = s.chipNotSaved; return; }
+      setChipError('');
+      const v = cleanChip(chipIn.value);
+      if (v) chips[pet.id] = v; else delete chips[pet.id];
+      saveKey('chips', chips);
+      renderSheet();
+    });
+
+    chipIn.addEventListener('change', () => {
+      if (!chipError(chipIn.value)) msg.textContent = chipIn.value.trim() ? s.chipSaved : s.chipRemoved;
+    });
+
+    q<HTMLButtonElement>('[data-nv-pass-print]')?.addEventListener('click', () => window.print());
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/passport') reload();
+    });
+    reload();
+  }
+</script>
+
+<style is:global>
+  .nv-pass__nopets { margin-top: 18px; }
+  .nv-pass__grid { display: grid; gap: 24px; margin-top: 22px; align-items: start; }
+  .nv-pass__form { display: grid; gap: 14px; }
+  .nv-pass [hidden] { display: none !important; }
+  .nv-pass__print { justify-self: start; }
+  .nv-pass__sheet { border: 2px solid var(--ink); border-radius: 18px; }
+  .nv-pass__clinic { margin: 0; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--leaf-ink); font-weight: 700; }
+  .nv-pass__name { margin: 4px 0 16px; }
+  .nv-pass__top { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .nv-pass__photo { aspect-ratio: 3 / 4; display: grid; place-items: center; border: 2px dashed var(--ink); border-radius: 12px; background: repeating-linear-gradient(135deg, transparent 0 12px, var(--line) 12px 13px); }
+  .nv-pass__photo span { padding: 6px 10px; background: var(--paper); border-radius: 8px; font-weight: 700; font-size: 14px; }
+  .nv-pass__facts { margin: 0; display: grid; gap: 8px; }
+  .nv-pass__facts div { display: grid; gap: 2px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .nv-pass__facts dt { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .nv-pass__facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .nv-pass__sheet h3 { margin-top: 22px; }
+  .nv-pass__scroll { overflow-x: auto; }
+  @media (max-width: 560px) {
+    .nv-pass__table thead { display: none; }
+    .nv-pass__table, .nv-pass__table tbody, .nv-pass__table tr, .nv-pass__table td { display: block; width: 100%; }
+    .nv-pass__table tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .nv-pass__table td { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border: 0; }
+    .nv-pass__table td::before { content: attr(data-label); color: var(--muted); font-weight: 600; }
+    .nv-pass__table td:first-child { font-weight: 700; }
+  }
+  .nv-pass__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .nv-pass__table th, .nv-pass__table td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .nv-pass__table th { font-size: 13px; color: var(--muted); }
+  .nv-pass__weights { margin: 0; padding-inline-start: 20px; line-height: 1.7; }
+  @media (max-width: 480px) {
+    .nv-pass__top { grid-template-columns: minmax(0, 1fr); }
+    .nv-pass__photo { aspect-ratio: 16 / 7; }
+  }
+  @media (min-width: 900px) {
+    .nv-pass__grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+    .nv-pass__form { position: sticky; top: 90px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    html, body, .nv, .nv-main { background: #fff !important; color: #000 !important; }
+    body * { visibility: hidden !important; }
+    .nv-pass__sheet, .nv-pass__sheet * { visibility: visible !important; }
+    .nv-pass__sheet { position: absolute; left: 0; top: 0; width: 100%; border: 2px solid #000; box-shadow: none; background: #fff !important; color: #000 !important; }
+    .nv-pass__sheet * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+    .nv-pass__photo { border-color: #000 !important; }
+    .nv-pass__form { position: static !important; }
+  }
+</style>
