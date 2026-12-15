@@ -43,6 +43,7 @@ export const meta: DemoMeta = {
       'Privacy centre: see, export, restore or delete everything saved on the device',
       'Pet sessions: live places for the next two weeks, from the site\'s own API',
       'Session booking with a code in one short form',
+      'Guests move or cancel a session with a code or a private link',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -69,12 +70,13 @@ export const meta: DemoMeta = {
       'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
       'جلسات الحيوانات: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
       'حجز الجلسات بنموذج قصير مع رمز للحجز',
+      'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'passport', 'sitter', 'year', 'comfort', 'offline', 'privacy', 'sessions'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'passport', 'sitter', 'year', 'comfort', 'offline', 'privacy', 'sessions', 'manage'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist', 'Pet travel', 'Breed guide', 'Pet passport', 'Sitter sheet', 'Year of paws', 'Comfort settings', 'Offline app', 'Privacy centre', 'Pet sessions'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد', 'سفر الحيوان', 'دليل السلالات', 'جواز الحيوان', 'ورقة المربّي', 'عام مع حيواناتي', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'جلسات الحيوانات'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist', 'Pet travel', 'Breed guide', 'Pet passport', 'Sitter sheet', 'Year of paws', 'Comfort settings', 'Offline app', 'Privacy centre', 'Pet sessions', 'My session booking'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد', 'سفر الحيوان', 'دليل السلالات', 'جواز الحيوان', 'ورقة المربّي', 'عام مع حيواناتي', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'جلسات الحيوانات', 'حجز الجلسة'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },

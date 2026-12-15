@@ -9,4 +9,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/sitter', en: 'Sitter sheet', ar: 'ورقة المربّي' },
   { hash: '#/year', en: 'Year of paws', ar: 'عام مع حيواناتي' },
   { hash: '#/sessions', en: 'Pet sessions', ar: 'جلسات الحيوانات' },
+  { hash: '#/manage', en: 'My session booking', ar: 'حجز الجلسة' },
 ];
