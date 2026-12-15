@@ -11,6 +11,8 @@ import { strings as feedStrings } from '../features/feeding-calculator/strings';
 import PetYears from '../features/pet-years/PetYears.astro';
 import NightToggle from '../features/night-theme/NightToggle.astro';
 import MedicationTracker from '../features/medication-tracker/MedicationTracker.astro';
+import LostPetPoster from '../features/lost-pet-poster/LostPetPoster.astro';
+import { strings as posterStrings } from '../features/lost-pet-poster/strings';
 import { strings as medStrings } from '../features/medication-tracker/strings';
 import { strings as ageStrings } from '../features/pet-years/strings';
 
@@ -28,6 +30,7 @@ const toolLinks = [
   { href: '#/feeding', label: feedStrings[lang].footer },
   { href: '#/age', label: ageStrings[lang].footer },
   { href: '#/medication', label: medStrings[lang].footer },
+  { href: '#/poster', label: posterStrings[lang].footer },
 ];
 ---
 
@@ -181,6 +184,7 @@ const toolLinks = [
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/feeding">{feedStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/age">{ageStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/medication">{medStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/poster">{posterStrings[lang].link}</a>
         </div>
 
         <div class="nv-split">
@@ -404,6 +408,7 @@ const toolLinks = [
     <FeedingCalculator lang={lang} />
     <PetYears lang={lang} />
     <MedicationTracker lang={lang} />
+    <LostPetPoster lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
