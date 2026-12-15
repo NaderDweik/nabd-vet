@@ -1,0 +1,131 @@
+---
+// Night mode toggle for the footer bar. The page's first paint is set by an inline script in Shell.astro,
+// so a saved choice never flashes. This file holds the button, its script and the dark palette.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<div class="nv-night-wrap">
+  <button type="button" class="nv-night" aria-pressed="false" data-nv-night>
+    <span aria-hidden="true" class="nv-night__icon"></span>
+    <span data-nv-night-text>{s.label}</span>
+  </button>
+  <button type="button" class="nv-night-reset" data-nv-night-reset hidden>{s.reset}</button>
+</div>
+
+<script>
+  import { strings } from './strings';
+  import { isTheme, resolve, toggle, type Theme } from './logic';
+  import { loadKey, saveKey } from '../../site/logic';
+
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const html = document.documentElement;
+  const btn = document.querySelector<HTMLButtonElement>('[data-nv-night]');
+  const text = document.querySelector<HTMLElement>('[data-nv-night-text]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-nv-night-reset]');
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const current = (): Theme => (html.getAttribute('data-nv-theme') === 'dark' ? 'dark' : 'light');
+
+  const paint = (t: Theme, saved: boolean) => {
+    html.setAttribute('data-nv-theme', t);
+    btn?.setAttribute('aria-pressed', String(t === 'dark'));
+    if (text) text.textContent = `${s.label}: ${t === 'dark' ? s.on : s.off}`;
+    if (reset) reset.hidden = !saved;
+  };
+
+  const saved = () => isTheme(loadKey<unknown>('theme', null));
+
+  btn?.addEventListener('click', () => {
+    const next = toggle(current());
+    saveKey('theme', next);
+    paint(next, true);
+  });
+
+  reset?.addEventListener('click', () => {
+    saveKey('theme', null);
+    paint(resolve(null, media.matches), false);
+    reset.hidden = true;
+    btn?.focus();
+  });
+
+  // A device change only matters while the visitor has not chosen a theme.
+  media.addEventListener('change', () => {
+    if (!saved()) paint(resolve(null, media.matches), false);
+  });
+
+  paint(current(), saved());
+</script>
+
+<style is:global>
+  .nv-night-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .nv-night {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border-radius: 999px;
+    border: 2px solid rgba(255, 246, 230, 0.55); background: transparent; color: #fff6e6; font: inherit; font-weight: 700; cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .nv-night:hover { border-color: #fff6e6; }
+  .nv-night[aria-pressed='true'] { background: var(--sun); border-color: var(--sun); color: #0f211d; }
+  .nv-night__icon { width: 14px; height: 14px; border-radius: 50%; background: var(--sun); box-shadow: inset -5px -2px 0 0 currentColor; }
+  .nv-night[aria-pressed='true'] .nv-night__icon { background: #0f211d; box-shadow: none; }
+  .nv-night-reset { min-height: 44px; padding: 8px 4px; border: 0; background: none; color: #fff6e6; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+  .nv-night-reset[hidden] { display: none; }
+  .nv-night-wrap .nv-night-reset:focus-visible, .nv-night:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+  /* ===== Dark palette: a saved "dark", or the device set to dark with no saved choice ===== */
+  html[data-nv-theme='dark'] { color-scheme: dark; }
+  html[data-nv-theme='dark'] body:has(.nv) { background: #0f211d; }
+  html[data-nv-theme='dark'] .nv {
+    --ink: #a8e8cc;
+    --ink-2: #e4f2ec;
+    --leaf: #3fbf86;
+    --leaf-ink: #7fd9b1;
+    --sky: #2d6a86;
+    --sky-2: #1c3f4f;
+    --cream: #0f211d;
+    --paper: #17322c;
+    --sun: #f6b93b;
+    --sun-2: #4a3812;
+    --muted: #b9d4ca;
+    --line: rgba(168, 232, 204, 0.2);
+    color: var(--ink-2);
+  }
+  html[data-nv-theme='dark'] .nv-head { background: rgba(15, 33, 29, 0.92); }
+  html[data-nv-theme='dark'] .nv-foot { background: #0a1714; }
+  html[data-nv-theme='dark'] .nv-foot__bar { color: #b9d4ca; }
+  html[data-nv-theme='dark'] .nv-brandlogo:not(.is-light) { color: var(--ink); }
+  html[data-nv-theme='dark'] .nv-brandlogo:not(.is-light) .nv-brandlogo__sub { color: var(--leaf-ink); }
+  html[data-nv-theme='dark'] .nv-emergency-strip,
+  html[data-nv-theme='dark'] .nv-quote blockquote { background: var(--paper); color: var(--ink-2); border: 1px solid var(--line); }
+  html[data-nv-theme='dark'] .nv-emergency-strip h2 { color: var(--ink); }
+  html[data-nv-theme='dark'] .nv-emergency-strip p { color: var(--ink-2); }
+  html[data-nv-theme='dark'] .nv-how__n { color: #0f211d; }
+  html[data-nv-theme='dark'] .nb-credits { background: #0a1714; color: #b9d4ca; }
+  html[data-nv-theme='dark'] .nv-btn--sun { color: #0f211d; }
+  html[data-nv-theme='dark'] .nv-btn--sun:hover { background: #ffcb5c; }
+  html[data-nv-theme='dark'] .nv-btn--ghost { color: var(--ink); border-color: var(--ink); }
+  html[data-nv-theme='dark'] .nv-field input,
+  html[data-nv-theme='dark'] .nv-field select,
+  html[data-nv-theme='dark'] .nv-field textarea,
+  html[data-nv-theme='dark'] .nv-sym,
+  html[data-nv-theme='dark'] .nv-pet,
+  html[data-nv-theme='dark'] .nv-chart,
+  html[data-nv-theme='dark'] .nv-log li,
+  html[data-nv-theme='dark'] .nv-appt { background: var(--paper); }
+  html[data-nv-theme='dark'] .nv-chart__dot { stroke: var(--paper); }
+  html[data-nv-theme='dark'] .nv-err,
+  html[data-nv-theme='dark'] .nv-triage p[data-level='emergency'] { color: #ff9d92; }
+  html[data-nv-theme='dark'] .nv-triage p[data-level='urgent'] { color: #f6c35b; }
+  html[data-nv-theme='dark'] .nv-badge--overdue { background: #4a1d18; color: #ffd6cf; }
+  html[data-nv-theme='dark'] .nv-badge--due { background: var(--sun-2); color: #ffe2a1; }
+  html[data-nv-theme='dark'] .nv-badge--done { background: #1d4a3a; color: var(--ink-2); }
+  html[data-nv-theme='dark'] .nv-food__badge.is-unknown { background: #2a4a42; color: var(--ink-2); }
+  html[data-nv-theme='dark'] .nv-food__badge.is-treat { color: #ffe2a1; }
+  html[data-nv-theme='dark'] .nv-food__badge.is-safe { background: #2f8f66; }
+  @media (prefers-reduced-motion: reduce) {
+    .nv-night { transition: none; }
+  }
+</style>
