@@ -32,6 +32,7 @@ export const meta: DemoMeta = {
       'Lost pet poster filled from the pet profile, ready to print on A4',
       'First-aid cards for choking, heatstroke, bleeding and poisoning, with when to call the vet',
       'Pet diary: mood, appetite and signs by day, with a two-week summary to print for the vet',
+      'New pet checklist for the first 30 days, by species, counted from the day the pet came home',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -47,12 +48,13 @@ export const meta: DemoMeta = {
       'ملصق حيوان مفقود يُملأ من ملف الحيوان، جاهز للطباعة بقياس A4',
       'بطاقات إسعافات أولية للاختناق وضربة الحرارة والنزيف والتسمّم، مع متى تتصل بالطبيب',
       'يوميات الحيوان: المزاج والشهية والعلامات كل يوم، مع ملخص لأسبوعين يُطبع للطبيب',
+      'قائمة الحيوان الجديد لأول 30 يوماً حسب النوع، تُحسب من يوم وصوله إلى البيت',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },

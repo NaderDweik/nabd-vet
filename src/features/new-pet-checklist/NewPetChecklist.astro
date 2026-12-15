@@ -1,0 +1,224 @@
+---
+// New pet checklist: tasks counted from the day a saved pet came home. Rules live in logic.ts.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<section class="nv-view nv-cl" data-view="checklist" data-nv-cl aria-labelledby="nv-h-cl" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-cl" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <p class="nv-panel nv-cl__nopets" data-nv-cl-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <div class="nv-form nv-panel nv-cl__top">
+      <div class="nv-feed__row">
+        <div class="nv-field">
+          <label for="nv-cl-pet">{s.pet}</label>
+          <select id="nv-cl-pet" data-nv-cl-pick></select>
+        </div>
+        <div class="nv-field">
+          <label for="nv-cl-arrival">{s.arrival}</label>
+          <input id="nv-cl-arrival" type="date" data-nv-cl-arrival aria-describedby="nv-cl-arrhint nv-cl-err" />
+        </div>
+      </div>
+      <p class="nv-muted" id="nv-cl-arrhint">{s.arrivalHint}</p>
+      <p class="nv-err" id="nv-cl-err" data-nv-cl-err hidden></p>
+    </div>
+
+    <div class="nv-cl__status">
+      <p class="nv-summary" data-nv-cl-progress aria-live="polite"></p>
+      <p class="nv-muted" data-nv-cl-dayof></p>
+    </div>
+
+    <ol class="nv-cl__list" data-nv-cl-list></ol>
+    <p class="nv-muted nv-disclaimer">{s.disclaimer}</p>
+
+    <p class="nv-sr" aria-live="polite" data-nv-cl-msg></p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { DAYS, dayNumber, doneKey, dueDay, localDayOf, progress, statusOf, tasksFor, validArrival, cleanDays, type Task } from './logic';
+  import { cleanPets, diffDays, localToday, loadKey, saveKey } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-cl]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const petSel = q<HTMLSelectElement>('[data-nv-cl-pick]');
+    const arrivalIn = q<HTMLInputElement>('[data-nv-cl-arrival]');
+    const errEl = q('[data-nv-cl-err]');
+    const list = q<HTMLOListElement>('[data-nv-cl-list]');
+    const progressEl = q('[data-nv-cl-progress]');
+    const dayOfEl = q('[data-nv-cl-dayof]');
+    const msg = q('[data-nv-cl-msg]');
+    const nopets = q('[data-nv-cl-nopets]');
+    if (!petSel || !arrivalIn || !errEl || !list || !progressEl || !dayOfEl || !msg || !nopets) return;
+    let pets: { id: string; name: string; species: string; createdAt: number }[] = [];
+    let homes: Record<string, string> = {};
+    let done: Record<string, string> = {};
+
+    const label = (day: string) => {
+      const t = Date.parse(`${day}T00:00:00Z`);
+      return Number.isNaN(t) ? day : new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(t));
+    };
+    const arrivalOf = (petId: string) => {
+      const pet = pets.find((p) => p.id === petId);
+      if (!pet) return '';
+      return homes[petId] ?? localDayOf(pet.createdAt);
+    };
+
+    const render = () => {
+      const today = localToday();
+      const petId = petSel.value;
+      const pet = pets.find((p) => p.id === petId);
+      arrivalIn.disabled = !pet;
+      if (!pet) {
+        arrivalIn.value = '';
+        list.textContent = '';
+        progressEl.textContent = '';
+        dayOfEl.textContent = '';
+        return;
+      }
+      const arrival = arrivalOf(petId);
+      arrivalIn.value = arrival;
+      const tasks: Task[] = tasksFor(pet.species);
+      const pr = progress(tasks, arrival, today, done, petId);
+      progressEl.textContent = [s.progress(pr.finished, pr.total), pr.overdue ? s.overdue(pr.overdue) : ''].filter(Boolean).join(' · ');
+      const n = dayNumber(arrival, today);
+      dayOfEl.textContent = n < 1 ? s.before(diffDays(today, arrival)) : n > DAYS ? s.after : s.dayOf(n);
+
+      list.textContent = '';
+      for (const task of tasks) {
+        const key = doneKey(petId, task.id);
+        const status = statusOf(task, arrival, today, done[key]);
+        const due = dueDay(arrival, task);
+        const it = (strings[lang].items as Record<string, { title: string; detail: string }>)[task.id];
+        const li = document.createElement('li');
+        li.className = `nv-cl__item nv-cl__item--${status}`;
+
+        const row = document.createElement('label');
+        row.className = 'nv-cl__row';
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = !!done[key];
+        box.dataset.key = key;
+        const text = document.createElement('span');
+        text.className = 'nv-cl__text';
+        const title = document.createElement('strong');
+        title.textContent = it.title;
+        const detail = document.createElement('span');
+        detail.textContent = it.detail;
+        const st = document.createElement('span');
+        st.className = 'nv-cl__status-line';
+        st.textContent = done[key] ? s.status.done(label(done[key])) : status === 'overdue' ? s.status.overdue : status === 'today' ? s.status.today : status === 'later' ? s.status.later(label(due)) : '';
+        text.append(title, detail, st);
+        row.append(box, text);
+        li.append(row);
+
+        if (task.view) {
+          const a = document.createElement('a');
+          a.className = 'nv-link nv-cl__open';
+          a.href = `#/${task.view}`;
+          a.textContent = s.open;
+          li.append(a);
+        }
+        list.append(li);
+      }
+    };
+
+    const setErr = (text: string) => {
+      errEl.textContent = text;
+      errEl.hidden = !text;
+      arrivalIn.setAttribute('aria-invalid', String(!!text));
+    };
+
+    petSel.addEventListener('change', () => {
+      setErr('');
+      render();
+    });
+
+    arrivalIn.addEventListener('change', () => {
+      const today = localToday();
+      const petId = petSel.value;
+      if (!petId) return;
+      const problem = validArrival(arrivalIn.value, today);
+      if (problem) {
+        setErr((s.errors.arrival as Record<string, string>)[problem]);
+        arrivalIn.focus();
+        return;
+      }
+      setErr('');
+      homes = { ...homes, [petId]: arrivalIn.value };
+      saveKey('homes', homes);
+      render();
+    });
+
+    list.addEventListener('change', (ev) => {
+      const today = localToday();
+      const box = ev.target as HTMLInputElement;
+      if (!(box instanceof HTMLInputElement) || !box.dataset.key) return;
+      if (box.checked) done = { ...done, [box.dataset.key]: today };
+      else {
+        const next = { ...done };
+        delete next[box.dataset.key];
+        done = next;
+      }
+      saveKey('checklist', done);
+      msg!.textContent = s.saved;
+      const focusKey = box.dataset.key;
+      render();
+      list.querySelector<HTMLInputElement>(`input[data-key="${focusKey}"]`)?.focus();
+    });
+
+    const load = () => {
+      pets = cleanPets(loadKey('pets', []));
+      homes = cleanDays(loadKey('homes', {}));
+      done = cleanDays(loadKey('checklist', {}));
+      const keep = petSel.value;
+      petSel.textContent = '';
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : pets[0]?.id ?? '';
+      nopets!.hidden = pets.length > 0;
+      setErr('');
+      render();
+    };
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/checklist') load();
+    });
+    load();
+  }
+</script>
+
+<style is:global>
+  .nv-cl__nopets { margin-top: 18px; }
+  .nv-cl__top { display: grid; gap: 10px; margin-top: 22px; }
+  .nv-cl__status { display: grid; gap: 4px; margin-top: 22px; }
+  .nv-cl__list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+  .nv-cl__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+  .nv-cl__item--overdue { border-inline-start: 5px solid #b42318; }
+  html[data-nv-theme='dark'] .nv-cl__item--overdue { border-inline-start-color: #ff9d92; }
+  .nv-cl__item--today { border-inline-start: 5px solid var(--sun); }
+  .nv-cl__item--done .nv-cl__text { opacity: 0.8; }
+  .nv-cl__row { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; flex: 1 1 260px; cursor: pointer; min-width: 0; }
+  .nv-cl__row input { margin-top: 6px; width: 22px; height: 22px; accent-color: var(--ink); flex: none; }
+  .nv-cl__row:has(input:focus-visible) { outline: 3px solid var(--leaf); outline-offset: 3px; border-radius: 10px; }
+  .nv-cl__text { display: grid; gap: 2px; min-width: 0; }
+  .nv-cl__text strong { color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
+  .nv-cl__text span { color: var(--ink-2); overflow-wrap: anywhere; }
+  .nv-cl__status-line { font-weight: 700; color: var(--muted); }
+  .nv-cl__open { min-height: 44px; display: inline-flex; align-items: center; }
+  .nv-cl [hidden] { display: none !important; }
+</style>
