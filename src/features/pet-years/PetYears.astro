@@ -1,0 +1,166 @@
+---
+// Pet age in human years, with the life stage and tips. Rules live in logic.ts.
+import { strings } from './strings';
+const SPECIES = ['dog', 'cat', 'rabbit', 'bird'] as const;
+const SIZES = ['small', 'medium', 'large'] as const;
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<section class="nv-view nv-age" data-view="age" data-nv-age aria-labelledby="nv-h-age" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-age" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <div class="nv-feed__grid">
+      <form class="nv-form nv-feed__form" data-nv-age-form novalidate>
+        <fieldset class="nv-food__species">
+          <legend>{s.species}</legend>
+          <div class="nv-food__chips">
+            {SPECIES.map((sp, i) => (
+              <label class="nv-food__chip">
+                <input type="radio" name="nv-age-sp" value={sp} checked={i === 0} data-nv-age-sp />
+                <span>{s.sp[sp]}</span>
+              </label>
+            ))}
+          </div>
+          <p class="nv-err" data-nv-age-err="species" hidden></p>
+        </fieldset>
+
+        <div class="nv-feed__row">
+          <div class="nv-field">
+            <label for="nv-age-years">{s.years}</label>
+            <input id="nv-age-years" type="number" inputmode="numeric" step="1" min="0" max="30" value="3" data-nv-age-f="years" aria-describedby="nv-age-e-years" />
+            <p class="nv-err" id="nv-age-e-years" data-nv-age-err="years" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-age-months">{s.months}</label>
+            <input id="nv-age-months" type="number" inputmode="numeric" step="1" min="0" max="11" value="0" data-nv-age-f="months" aria-describedby="nv-age-e-months" />
+            <p class="nv-err" id="nv-age-e-months" data-nv-age-err="months" hidden></p>
+          </div>
+        </div>
+
+        <div class="nv-field" data-nv-age-sizebox>
+          <label for="nv-age-size">{s.size}</label>
+          <select id="nv-age-size" data-nv-age-f="size" aria-describedby="nv-age-size-hint">
+            {SIZES.map((z) => <option value={z} selected={z === 'medium'}>{s.sizes[z]}</option>)}
+          </select>
+          <p class="nv-muted" id="nv-age-size-hint">{s.sizeHint}</p>
+          <p class="nv-err" data-nv-age-err="size" hidden></p>
+        </div>
+
+        <button class="nv-btn nv-btn--ink nv-feed__submit" type="submit">{s.submit}</button>
+      </form>
+
+      <div class="nv-panel nv-feed__out" aria-live="polite" data-nv-age-out>
+        <div data-nv-age-number>
+          <p class="nv-feed__label">{s.human}</p>
+          <p class="nv-feed__big"><span data-nv-age-years>0</span></p>
+        </div>
+        <dl class="nv-feed__facts">
+          <div data-nv-age-stagebox><dt>{s.stage}</dt><dd data-nv-age-stage></dd></div>
+        </dl>
+        <p class="nv-muted nv-age__senior" data-nv-age-senior></p>
+        <p class="nv-note" data-nv-age-note hidden></p>
+        <h2 class="nv-h3 nv-age__tips-h" data-nv-age-tipsh>{s.tips}</h2>
+        <p class="nv-age__tip" data-nv-age-tip></p>
+      </div>
+    </div>
+
+    <p class="nv-muted nv-disclaimer">{s.rule}</p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { parse, result, type Raw, type Species, type Size } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-age]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const form = root.querySelector<HTMLFormElement>('[data-nv-age-form]');
+    const out = root.querySelector<HTMLElement>('[data-nv-age-out]');
+    if (!form || !out) return;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const sizeBox = q<HTMLElement>('[data-nv-age-sizebox]');
+    const FIELDS = ['species', 'years', 'months', 'size'];
+
+    const readRaw = (): Raw => ({
+      species: q<HTMLInputElement>('[data-nv-age-sp]:checked')?.value ?? '',
+      years: q<HTMLInputElement>('[data-nv-age-f="years"]')?.value ?? '',
+      months: q<HTMLInputElement>('[data-nv-age-f="months"]')?.value ?? '',
+      size: q<HTMLSelectElement>('[data-nv-age-f="size"]')?.value ?? '',
+    });
+
+    const setErr = (field: string, msg: string) => {
+      const err = q(`[data-nv-age-err="${field}"]`);
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+      q(`[data-nv-age-f="${field}"]`)?.setAttribute('aria-invalid', String(!!msg));
+    };
+
+    const showSize = () => {
+      const sp = readRaw().species;
+      if (sizeBox) sizeBox.hidden = sp !== 'dog';
+    };
+
+    const render = (sp: Species, totalMonths: number, size: Size) => {
+      const r = result({ species: sp, totalMonths, size });
+      const numberBox = q<HTMLElement>('[data-nv-age-number]')!;
+      const stageBox = q<HTMLElement>('[data-nv-age-stagebox]')!;
+      const seniorP = q<HTMLElement>('[data-nv-age-senior]')!;
+      const note = q<HTMLElement>('[data-nv-age-note]')!;
+      const tips = q<HTMLElement>('[data-nv-age-tip]')!;
+      const tipsH = q<HTMLElement>('[data-nv-age-tipsh]')!;
+
+      numberBox.hidden = r.humanYears === null;
+      q('[data-nv-age-years]')!.textContent = r.humanYears === null ? '' : r.humanYears.toLocaleString(loc);
+      stageBox.hidden = r.stage === null;
+      if (r.stage) q('[data-nv-age-stage]')!.textContent = s.stages[r.stage];
+      seniorP.hidden = r.seniorFrom === null;
+      seniorP.textContent = r.seniorFrom === null ? '' : s.seniorFrom(r.seniorFrom);
+      const noteText = sp === 'bird' ? s.birdNote : sp === 'rabbit' ? s.rabbitNote : '';
+      note.hidden = !noteText;
+      note.textContent = noteText;
+      const tipText = sp === 'bird' ? '' : s.tip[sp][r.stage ?? 'adult'];
+      tips.textContent = tipText;
+      tipsH.hidden = !tipText;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      FIELDS.forEach((f) => setErr(f, ''));
+      const r = parse(readRaw());
+      if (!r.ok) {
+        const { field, code } = r.error;
+        const msg = (s.errors as Record<string, Record<string, string>>)[field]?.[code] ?? '';
+        setErr(field, msg);
+        q<HTMLElement>(`[data-nv-age-f="${field}"]`)?.focus();
+        return;
+      }
+      render(r.values.species, r.values.totalMonths, r.values.size);
+    });
+
+    root.querySelectorAll<HTMLInputElement>('[data-nv-age-sp]').forEach((radio) => radio.addEventListener('change', showSize));
+    showSize();
+    // Start with a 3 year old medium dog so the panel is never empty.
+    const first = parse({ species: 'dog', years: '3', months: '0', size: 'medium' });
+    if (first.ok) render(first.values.species, first.values.totalMonths, first.values.size);
+  }
+</script>
+
+<style is:global>
+  .nv .nv-age__senior { margin-top: 8px; }
+  .nv .nv-age__tips-h { margin-top: 22px; font-size: 1.1rem; }
+  .nv .nv-age__tip { margin-top: 6px; color: var(--ink-2); }
+  .nv-food__links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+</style>
