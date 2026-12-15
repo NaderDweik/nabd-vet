@@ -1,0 +1,287 @@
+---
+// Sitter sheet: the owner writes feeding, medicine and emergency notes and gets a link. A sitter who opens the link sees a read-only sheet.
+// The notes travel in the link's hash, so nothing is stored on a server. Rules live in logic.ts.
+import { en, ar } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="nv-view nv-sit" data-view="sitter" aria-labelledby="nv-h-sit" hidden>
+  <div class="nv-wrap" data-nv-sit data-lang={lang}>
+    <div data-nv-sit-owner>
+      <p class="nv-kicker">{s.kicker}</p>
+      <h1 class="nv-h1" id="nv-h-sit" tabindex="-1" data-nv-title>{s.title}</h1>
+      <p class="nv-lede">{s.lede}</p>
+      <p class="nv-note nv-note--box">{s.privacy}</p>
+
+      <p class="nv-panel nv-sit__nopets" data-nv-sit-nopets hidden>
+        {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+      </p>
+
+      <div class="nv-sit__grid">
+        <form class="nv-form nv-panel nv-sit__form" data-nv-sit-form novalidate>
+          <div class="nv-field">
+            <label for="nv-sit-pet">{s.pet}</label>
+            <select id="nv-sit-pet" data-nv-sit-pet aria-describedby="nv-sit-e-pet"></select>
+            <p class="nv-err" id="nv-sit-e-pet" data-nv-sit-err="pet" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-sit-until">{s.until}</label>
+            <input id="nv-sit-until" type="date" data-nv-sit-until aria-describedby="nv-sit-e-until" />
+            <p class="nv-err" id="nv-sit-e-until" data-nv-sit-err="until" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-sit-feed">{s.feeding}</label>
+            <textarea id="nv-sit-feed" rows="3" maxlength="400" aria-describedby="nv-sit-feedhint nv-sit-e-notes" data-nv-sit-f="f"></textarea>
+            <p class="nv-muted" id="nv-sit-feedhint">{s.feedingHint}</p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-sit-med">{s.medicine}</label>
+            <textarea id="nv-sit-med" rows="3" maxlength="400" aria-describedby="nv-sit-medhint" data-nv-sit-f="m"></textarea>
+            <p class="nv-muted" id="nv-sit-medhint">{s.medicineHint}</p>
+            <div class="nv-sit__fill">
+              <button class="nv-btn nv-btn--ghost nv-btn--small" type="button" data-nv-sit-fill>{s.fillMeds}</button>
+              <p class="nv-muted" data-nv-sit-nomeds hidden>{s.noMeds}</p>
+            </div>
+          </div>
+          <div class="nv-field">
+            <label for="nv-sit-emg">{s.emergency}</label>
+            <textarea id="nv-sit-emg" rows="3" maxlength="400" aria-describedby="nv-sit-emghint nv-sit-e-notes" data-nv-sit-f="e"></textarea>
+            <p class="nv-muted" id="nv-sit-emghint">{s.emergencyHint}</p>
+          </div>
+          <p class="nv-err" id="nv-sit-e-notes" data-nv-sit-err="notes" hidden></p>
+          <button class="nv-btn nv-btn--ink nv-sit__make" type="submit" data-nv-sit-make>{s.make}</button>
+        </form>
+
+        <div class="nv-panel nv-sit__out" data-nv-sit-out hidden aria-labelledby="nv-sit-outh">
+          <h2 class="nv-h3" id="nv-sit-outh">{s.linkLabel}</h2>
+          <p class="nv-summary" data-nv-sit-ready></p>
+          <label class="nv-sr" for="nv-sit-link">{s.linkLabel}</label>
+          <input id="nv-sit-link" class="nv-sit__link" type="text" readonly dir="ltr" data-nv-sit-link />
+          <button class="nv-btn nv-btn--ghost" type="button" data-nv-sit-copy>{s.copy}</button>
+        </div>
+      </div>
+      <p class="nv-sr" aria-live="polite" data-nv-sit-msg></p>
+    </div>
+
+    <div data-nv-sit-guest hidden>
+      <p class="nv-kicker">{s.guestKicker}</p>
+      <h1 class="nv-h1" tabindex="-1" data-nv-sit-gtitle>{s.guestKicker}</h1>
+      <p class="nv-panel nv-sit__broken" data-nv-sit-broken hidden></p>
+      <p class="nv-note nv-note--box" data-nv-sit-ended hidden></p>
+      <article class="nv-panel nv-sit__card" data-nv-sit-card hidden>
+        <p class="nv-sit__until" data-nv-sit-until-note></p>
+        <h2 class="nv-h3">{s.feedingHead}</h2>
+        <p class="nv-sit__text" dir="auto" data-nv-sit-g="f"></p>
+        <h2 class="nv-h3">{s.medicineHead}</h2>
+        <p class="nv-sit__text" dir="auto" data-nv-sit-g="m"></p>
+        <h2 class="nv-h3">{s.emergencyHead}</h2>
+        <p class="nv-sit__text" dir="auto" data-nv-sit-g="e"></p>
+        <p class="nv-banner nv-sit__emg">{s.emergencyBanner} <a class="nv-link" href="#/book">{s.bookLink}</a></p>
+      </article>
+      <p class="nv-sit__own"><a class="nv-link" href="#/sitter">{s.ownLink}</a></p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { decodeSheet, encodeSheet, sheetFor, validateSheet, MAX_TEXT, type Sheet } from './logic';
+  import { addDays, cleanPets, localToday, loadKey, saveKey, type Pet } from '../../site/logic';
+  import { cleanMeds } from '../medication-tracker/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-sit]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const isAr = root.dataset.lang === 'ar';
+    const s = isAr ? ar : en;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const owner = q<HTMLElement>('[data-nv-sit-owner]')!;
+    const guest = q<HTMLElement>('[data-nv-sit-guest]')!;
+    const petSel = q<HTMLSelectElement>('[data-nv-sit-pet]')!;
+    const untilIn = q<HTMLInputElement>('[data-nv-sit-until]')!;
+    const fields = {
+      f: q<HTMLTextAreaElement>('[data-nv-sit-f="f"]')!,
+      m: q<HTMLTextAreaElement>('[data-nv-sit-f="m"]')!,
+      e: q<HTMLTextAreaElement>('[data-nv-sit-f="e"]')!,
+    };
+    const out = q<HTMLElement>('[data-nv-sit-out]')!;
+    const linkIn = q<HTMLInputElement>('[data-nv-sit-link]')!;
+    const msg = q<HTMLElement>('[data-nv-sit-msg]')!;
+    const setText = (sel: string, text: string) => { const el = q(sel); if (el) el.textContent = text; };
+    const setErr = (field: string, text: string) => {
+      const el = q<HTMLElement>(`[data-nv-sit-err="${field}"]`);
+      if (el) { el.textContent = text; el.hidden = text === ''; }
+    };
+
+    let pets: Pet[] = [];
+    let saved: Record<string, { f: string; m: string; e: string }> = {};
+    const selected = () => pets.find((p) => p.id === petSel.value);
+
+    const readSaved = (x: unknown) => {
+      const out: typeof saved = {};
+      if (x && typeof x === 'object' && !Array.isArray(x)) {
+        for (const [id, v] of Object.entries(x)) {
+          if (v && typeof v === 'object') {
+            const o = v as Record<string, unknown>;
+            if (typeof o.f === 'string' && typeof o.m === 'string' && typeof o.e === 'string') out[id] = { f: o.f, m: o.m, e: o.e };
+          }
+        }
+      }
+      return out;
+    };
+
+    const fillFromSaved = () => {
+      const pet = selected();
+      const n = pet ? saved[pet.id] : undefined;
+      fields.f.value = n?.f ?? '';
+      fields.m.value = n?.m ?? '';
+      fields.e.value = n?.e ?? '';
+      out.hidden = true;
+    };
+
+    const populate = () => {
+      const keep = petSel.value;
+      petSel.replaceChildren();
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : (pets[0]?.id ?? '');
+      q<HTMLElement>('[data-nv-sit-nopets]')!.hidden = pets.length > 0;
+      owner.querySelector<HTMLFormElement>('form')!.hidden = pets.length === 0;
+    };
+
+    const reloadOwner = () => {
+      const today = localToday();
+      pets = cleanPets(loadKey('pets', []));
+      saved = readSaved(loadKey('sitter', {}));
+      populate();
+      untilIn.min = today;
+      untilIn.max = addDays(today, 31);
+      if (!untilIn.value || untilIn.value < today) untilIn.value = addDays(today, 7);
+      fillFromSaved();
+    };
+
+    petSel.addEventListener('change', () => { fillFromSaved(); setErr('notes', ''); });
+
+    q<HTMLButtonElement>('[data-nv-sit-fill]')?.addEventListener('click', () => {
+      const pet = selected();
+      const meds = cleanMeds(loadKey('meds', [])).filter((m) => pet && m.petId === pet.id);
+      q<HTMLElement>('[data-nv-sit-nomeds]')!.hidden = meds.length > 0;
+      if (!meds.length) return;
+      fields.m.value = meds.map((m) => `${m.name}, ${m.dose}, ${m.times.join(isAr ? ' و' : ' and ')}`.replace(/, $/, '')).join('\n').slice(0, MAX_TEXT);
+    });
+
+    q<HTMLFormElement>('[data-nv-sit-form]')!.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const today = localToday();
+      ['pet', 'until', 'notes'].forEach((f) => setErr(f, ''));
+      const f = fields.f.value, m = fields.m.value, e = fields.e.value;
+      const pet = selected();
+      const err = validateSheet({ pet, until: untilIn.value, f, m, e, today });
+      if (err) {
+        const text = (s.errors[err.field] as Record<string, string>)[err.code];
+        setErr(err.field, text);
+        msg.textContent = text;
+        out.hidden = true;
+        return;
+      }
+      const sheet: Sheet = sheetFor(pet!, untilIn.value, f, m, e);
+      const enc = encodeSheet(sheet);
+      if (!enc.ok) {
+        const text = enc.why === 'phone' ? s.errors.notes.phone : s.errors.tooLong;
+        setErr('notes', text);
+        msg.textContent = text;
+        out.hidden = true;
+        return;
+      }
+      const url = new URL(location.href);
+      url.search = '';
+      url.hash = `#/sitter?d=${enc.d}`;
+      linkIn.value = url.toString();
+      setText('[data-nv-sit-ready]', s.ready(untilIn.value));
+      out.hidden = false;
+      saved[pet!.id] = { f, m, e };
+      saveKey('sitter', saved);
+      msg.textContent = s.ready(untilIn.value);
+    });
+
+    q<HTMLButtonElement>('[data-nv-sit-copy]')?.addEventListener('click', async () => {
+      linkIn.select();
+      try {
+        await navigator.clipboard.writeText(linkIn.value);
+        msg.textContent = s.copied;
+      } catch {
+        msg.textContent = s.copyFail;
+      }
+    });
+
+    /** The sitter's view: the link's own notes, read only, with the end date respected. */
+    const showGuest = (d: string | null) => {
+      const today = localToday();
+      const opened = decodeSheet(d, today);
+      owner.hidden = true;
+      guest.hidden = false;
+      const broken = q<HTMLElement>('[data-nv-sit-broken]')!;
+      const ended = q<HTMLElement>('[data-nv-sit-ended]')!;
+      const card = q<HTMLElement>('[data-nv-sit-card]')!;
+      broken.hidden = true; ended.hidden = true; card.hidden = true;
+      if (!opened.ok) {
+        broken.textContent = s.broken[opened.why];
+        broken.hidden = false;
+        setText('[data-nv-sit-gtitle]', s.guestKicker);
+        return;
+      }
+      const sheet = opened.sheet;
+      setText('[data-nv-sit-gtitle]', s.guestTitle(sheet.p));
+      if (opened.ended) {
+        ended.textContent = s.ended(sheet.u);
+        ended.hidden = false;
+        return;
+      }
+      setText('[data-nv-sit-until-note]', s.openUntil(sheet.u));
+      setText('[data-nv-sit-g="f"]', sheet.f || '-');
+      setText('[data-nv-sit-g="m"]', sheet.m || '-');
+      setText('[data-nv-sit-g="e"]', sheet.e || '-');
+      card.hidden = false;
+    };
+
+    const route = () => {
+      const hash = location.hash;
+      const guestLink = hash.startsWith('#/sitter?');
+      if (guestLink) {
+        showGuest(new URLSearchParams(hash.slice(hash.indexOf('?') + 1)).get('d'));
+      } else {
+        guest.hidden = true;
+        owner.hidden = false;
+        reloadOwner();
+      }
+    };
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash.startsWith('#/sitter')) route();
+    });
+    route();
+  }
+</script>
+
+<style is:global>
+  .nv-sit [hidden] { display: none !important; }
+  .nv-sit__nopets { margin-top: 18px; }
+  .nv-sit__grid { display: grid; gap: 24px; margin-top: 22px; align-items: start; }
+  .nv-sit__form { display: grid; gap: 14px; }
+  .nv-sit__fill { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; }
+  .nv-sit__make { justify-self: start; }
+  .nv-sit__out { display: grid; gap: 12px; border-inline-start: 6px solid var(--sun); }
+  .nv-sit__link { box-sizing: border-box; width: 100%; min-height: 46px; padding: 10px 12px; font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 10px; }
+  .nv-sit__link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  .nv-sit__own { margin-top: 24px; }
+  .nv-sit__card { margin-top: 20px; border-top: 6px solid var(--leaf); }
+  .nv-sit__until { font-weight: 700; color: var(--leaf-ink); }
+  .nv-sit__text { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.7; }
+  .nv-sit__emg { margin-top: 20px; }
+  .nv-sit__broken { margin-top: 18px; border-inline-start: 6px solid var(--sun); }
+  @media (min-width: 900px) {
+    .nv-sit__grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); }
+  }
+</style>
