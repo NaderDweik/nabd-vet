@@ -1,0 +1,222 @@
+---
+// Pet travel planner: pick a saved pet, a country and a date; the paperwork is counted back from the date. Rules live in logic.ts.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<section class="nv-view nv-trip" data-view="travel" data-nv-trip aria-labelledby="nv-h-trip" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-trip" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+    <p class="nv-note nv-note--box nv-trip__disclaimer">{s.disclaimer}</p>
+
+    <p class="nv-panel nv-trip__nopets" data-nv-trip-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <form class="nv-form nv-panel nv-trip__form" data-nv-trip-form novalidate>
+      <div class="nv-feed__row">
+        <div class="nv-field">
+          <label for="nv-trip-pet">{s.pet}</label>
+          <select id="nv-trip-pet" data-nv-trip-f="petId" aria-describedby="nv-trip-e-pet"></select>
+          <p class="nv-err" id="nv-trip-e-pet" data-nv-trip-err="pet" hidden></p>
+        </div>
+        <div class="nv-field">
+          <label for="nv-trip-country">{s.country}</label>
+          <input id="nv-trip-country" type="text" maxlength="60" autocomplete="off" data-nv-trip-f="country" aria-describedby="nv-trip-countryhint nv-trip-e-country" />
+          <p class="nv-muted" id="nv-trip-countryhint">{s.countryHint}</p>
+          <p class="nv-err" id="nv-trip-e-country" data-nv-trip-err="country" hidden></p>
+        </div>
+      </div>
+      <div class="nv-field">
+        <label for="nv-trip-date">{s.travel}</label>
+        <input id="nv-trip-date" type="date" data-nv-trip-f="travel" aria-describedby="nv-trip-e-travel" />
+        <p class="nv-err" id="nv-trip-e-travel" data-nv-trip-err="travel" hidden></p>
+      </div>
+      <button class="nv-btn nv-btn--ink nv-trip__submit" type="submit">{s.submit}</button>
+    </form>
+
+    <section class="nv-trip__plan" data-nv-trip-plan hidden aria-labelledby="nv-trip-planh">
+      <h2 class="nv-h2" id="nv-trip-planh">{s.planTitle}</h2>
+      <p class="nv-summary" data-nv-trip-days></p>
+      <div class="nv-banner nv-trip__timing" data-nv-trip-timing></div>
+      <p class="nv-note nv-note--box" data-nv-trip-rabies hidden></p>
+      <p class="nv-muted" data-nv-trip-check></p>
+      <ol class="nv-trip__list" data-nv-trip-list></ol>
+    </section>
+
+    <p class="nv-sr" aria-live="polite" data-nv-trip-msg></p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { rabiesFor, stepsFor, timingFor, validateTrip, type Form } from './logic';
+  import { buildSchedule, cleanDone, cleanPets, diffDays, addDays, localToday, loadKey } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-trip]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const form = q<HTMLFormElement>('[data-nv-trip-form]');
+    const petSel = q<HTMLSelectElement>('[data-nv-trip-f="petId"]');
+    const countryIn = q<HTMLInputElement>('[data-nv-trip-f="country"]');
+    const dateIn = q<HTMLInputElement>('[data-nv-trip-f="travel"]');
+    const plan = q<HTMLElement>('[data-nv-trip-plan]');
+    const list = q<HTMLOListElement>('[data-nv-trip-list]');
+    const msg = q('[data-nv-trip-msg]');
+    const nopets = q('[data-nv-trip-nopets]');
+    if (!form || !petSel || !countryIn || !dateIn || !plan || !list || !msg || !nopets) return;
+    let pets: { id: string; name: string; species: string; birth: string; weight: number; breed: string; createdAt: number }[] = [];
+    let vaxDone: Record<string, string> = {};
+
+    const label = (day: string) => {
+      const t = Date.parse(`${day}T00:00:00Z`);
+      return Number.isNaN(t) ? day : new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(t));
+    };
+    const setErr = (field: string, text: string) => {
+      const el = q(`[data-nv-trip-err="${field}"]`);
+      if (el) {
+        el.textContent = text;
+        el.hidden = !text;
+      }
+      q(`[data-nv-trip-f="${field === 'pet' ? 'petId' : field}"]`)?.setAttribute('aria-invalid', String(!!text));
+    };
+    const readForm = (): Form => ({ petId: petSel.value, country: countryIn.value, travel: dateIn.value });
+
+    const populatePets = () => {
+      const keep = petSel.value;
+      petSel.textContent = '';
+      petSel.append(new Option(lang === 'ar' ? 'اختر حيواناً' : 'Choose a pet', ''));
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : '';
+      nopets!.hidden = pets.length > 0;
+    };
+
+    const render = (f: Form) => {
+      const today = localToday();
+      const pet = pets.find((p) => p.id === f.petId);
+      if (!pet) return;
+      const left = diffDays(today, f.travel);
+      q('[data-nv-trip-days]')!.textContent = s.daysLeft(left);
+
+      const timing = timingFor(left);
+      const banner = q<HTMLElement>('[data-nv-trip-timing]')!;
+      banner.className = `nv-banner nv-trip__timing ${timing === 'urgent' ? 'nv-banner--emergency' : timing === 'tight' ? 'nv-banner--urgent' : 'nv-note--box'}`;
+      banner.textContent = s.timing[timing];
+
+      const rabiesEl = q<HTMLElement>('[data-nv-trip-rabies]')!;
+      if (pet.species === 'dog' || pet.species === 'cat') {
+        const doses = buildSchedule(pet as Parameters<typeof buildSchedule>[0], today, vaxDone);
+        const state = rabiesFor(doses, f.travel, today);
+        rabiesEl.hidden = false;
+        rabiesEl.textContent = s.rabies[state];
+      } else {
+        rabiesEl.hidden = true;
+        rabiesEl.textContent = '';
+      }
+
+      q('[data-nv-trip-check]')!.textContent = s.checkFor(f.country.trim());
+
+      list.textContent = '';
+      for (const step of stepsFor(pet.species, f.travel, today)) {
+        const item = (s.steps as Record<string, { title: string; detail: string }>)[step.id];
+        const li = document.createElement('li');
+        li.className = `nv-trip__step nv-trip__step--${step.status}`;
+        const head = document.createElement('p');
+        head.className = 'nv-trip__date';
+        const time = document.createElement('time');
+        time.dateTime = step.date;
+        time.textContent = label(step.date);
+        head.append(time);
+        const title = document.createElement('strong');
+        title.textContent = item.title;
+        const detail = document.createElement('p');
+        detail.textContent = item.detail;
+        li.append(head, title, detail);
+        const status = s.status[step.status];
+        if (status) {
+          const st = document.createElement('p');
+          st.className = 'nv-trip__status';
+          st.textContent = status;
+          li.append(st);
+        }
+        if (step.view) {
+          const a = document.createElement('a');
+          a.className = 'nv-link';
+          a.href = `#/${step.view}`;
+          a.textContent = s.view[step.view];
+          li.append(a);
+        }
+        list.append(li);
+      }
+      plan.hidden = false;
+    };
+
+    form.addEventListener('submit', (ev) => {
+      const today = localToday();
+      ev.preventDefault();
+      ['pet', 'country', 'travel'].forEach((f) => setErr(f, ''));
+      const f = readForm();
+      const err = validateTrip(f, pets, today);
+      if (err) {
+        const text = (s.errors as Record<string, Record<string, string>>)[err.field]?.[err.code] ?? '';
+        setErr(err.field, text);
+        plan.hidden = true;
+        q<HTMLElement>(`[data-nv-trip-f="${err.field === 'pet' ? 'petId' : err.field}"]`)?.focus();
+        msg!.textContent = text;
+        return;
+      }
+      render(f);
+      msg!.textContent = s.planReady(f.country.trim());
+    });
+
+    const load = () => {
+      const today = localToday();
+      pets = cleanPets(loadKey('pets', []));
+      vaxDone = cleanDone(loadKey('vax', {}));
+      populatePets();
+      dateIn.min = addDays(today, 1);
+      dateIn.max = addDays(today, 730);
+      plan.hidden = true;
+    };
+
+    // A plan that no longer matches the form would mislead, so hide it as soon as an answer changes.
+    form.addEventListener('input', () => {
+      plan.hidden = true;
+    });
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/travel') load();
+    });
+    load();
+  }
+</script>
+
+<style is:global>
+  .nv-trip__disclaimer { margin-top: 16px; }
+  .nv-trip__nopets { margin-top: 18px; }
+  .nv-trip__form { display: grid; gap: 16px; margin-top: 22px; }
+  .nv-trip__form .nv-feed__row { align-items: start; }
+  .nv-trip__submit { justify-self: start; }
+  .nv-trip__plan { display: grid; gap: 12px; margin-top: 28px; }
+  .nv-trip__timing { margin: 0; }
+  .nv-trip__timing.nv-note--box { color: var(--ink); }
+  .nv-trip__list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 12px; }
+  .nv-trip__step { display: grid; gap: 6px; justify-items: start; padding: 14px 16px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); border-inline-start: 5px solid var(--leaf); }
+  .nv-trip__step--today { border-inline-start-color: var(--sun); }
+  .nv-trip__step--passed { border-inline-start-color: #b42318; }
+  html[data-nv-theme='dark'] .nv-trip__step--passed { border-inline-start-color: #ff9d92; }
+  .nv-trip__step p { margin: 0; color: var(--ink-2); }
+  .nv-trip__date time { font-weight: 700; color: var(--ink); }
+  .nv-trip__step strong { color: var(--ink); font-family: var(--display); font-weight: 600; font-size: 1.05rem; }
+  .nv-trip__status { font-weight: 700; color: var(--muted); }
+  .nv-trip [hidden] { display: none !important; }
+</style>
