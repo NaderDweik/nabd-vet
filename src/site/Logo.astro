@@ -1,0 +1,72 @@
+---
+import { mark } from './mark';
+
+interface Props {
+  lang: 'en' | 'ar';
+  tone?: 'default' | 'light';
+  size?: number;
+}
+
+const { lang, tone = 'default', size = 40 } = Astro.props;
+const isAr = lang === 'ar';
+const name = isAr ? 'نبض' : 'Nabd';
+const sub = isAr ? 'عيادة بيطرية' : 'Veterinary clinic';
+---
+
+<span class:list={['nv-brandlogo', tone === 'light' && 'is-light', isAr && 'is-ar']} style={`--bl-size:${size}px`}>
+  <span class="nv-brandlogo__mark" aria-hidden="true" set:html={mark} />
+  <span class="nv-brandlogo__type">
+    <span class="nv-brandlogo__name">{name}</span>
+    <span class="nv-brandlogo__sub">{sub}</span>
+  </span>
+</span>
+
+<style>
+  .nv-brandlogo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--bl-size) * 0.22);
+    line-height: 1;
+    color: #0f5a46;
+  }
+  :global(a.nv-logo) { display: inline-flex; }
+  .nv-brandlogo__mark {
+    display: block;
+    flex: none;
+    width: var(--bl-size);
+    height: var(--bl-size);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .nv-brandlogo:hover .nv-brandlogo__mark { transform: scale(1.06) rotate(-4deg); }
+  .nv-brandlogo__mark :global(svg) { display: block; width: 100%; height: 100%; }
+  .nv-brandlogo__type { display: grid; row-gap: calc(var(--bl-size) * 0.06); }
+  .nv-brandlogo__name {
+    font-family: 'Fredoka', 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: calc(var(--bl-size) * 0.62);
+    letter-spacing: 0.005em;
+  }
+  .nv-brandlogo__sub {
+    font-family: 'Quicksand', 'Helvetica Neue', sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--bl-size) * 0.17);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #1a7550;
+    white-space: nowrap;
+  }
+  .nv-brandlogo.is-light { color: #fff6e6; --mk-tile: #fff6e6; --mk-ink: #0f5a46; }
+  .nv-brandlogo.is-light .nv-brandlogo__sub { color: #8fd3f4; }
+  .nv-brandlogo.is-ar .nv-brandlogo__name {
+    font-family: 'Baloo Bhaijaan 2', 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--bl-size) * 0.7);
+  }
+  .nv-brandlogo.is-ar .nv-brandlogo__sub {
+    font-family: 'Zain', 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: calc(var(--bl-size) * 0.27);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+</style>

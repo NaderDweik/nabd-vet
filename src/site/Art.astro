@@ -1,0 +1,110 @@
+---
+// Bespoke inline SVG art for Nabd Veterinary Clinic. One component, several named pictures.
+interface Props {
+  name: 'hero' | 'dog' | 'cat' | 'rabbit' | 'bird' | 'stetho';
+  size?: number;
+  label?: string;
+}
+const { name, size = 120, label } = Astro.props;
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+
+{name === 'hero' && (
+  <svg class="nv-art nv-art--hero" viewBox="0 0 640 520" preserveAspectRatio="xMidYMid slice" {...a11y}>
+    <defs>
+      <linearGradient id="nv-hero-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#8fd3f4" />
+        <stop offset="1" stop-color="#fff6e6" />
+      </linearGradient>
+    </defs>
+    <rect width="640" height="520" fill="url(#nv-hero-sky)" />
+    <circle cx="520" cy="110" r="52" fill="#f6b93b" />
+    <path d="M0 360 Q140 290 300 340 T640 330 V520 H0Z" fill="#2fa873" />
+    <path d="M0 420 Q200 360 380 410 T640 400 V520 H0Z" fill="#0f5a46" />
+    <g>
+      <rect x="150" y="190" width="300" height="210" rx="18" fill="#fff6e6" stroke="#0f5a46" stroke-width="5" />
+      <path d="M130 200 L300 110 L470 200Z" fill="#0f5a46" />
+      <rect x="284" y="250" width="72" height="72" rx="14" fill="#2fa873" />
+      <path d="M320 262 V310 M296 286 H344" stroke="#fff6e6" stroke-width="9" stroke-linecap="round" />
+      <rect x="210" y="300" width="56" height="100" rx="10" fill="#8fd3f4" />
+      <rect x="374" y="300" width="56" height="100" rx="10" fill="#8fd3f4" />
+    </g>
+    <g transform="translate(88 300)">
+      <ellipse cx="60" cy="100" rx="56" ry="46" fill="#0f5a46" />
+      <circle cx="60" cy="50" r="36" fill="#0f5a46" />
+      <ellipse cx="26" cy="36" rx="14" ry="30" fill="#0b4536" />
+      <ellipse cx="94" cy="36" rx="14" ry="30" fill="#0b4536" />
+      <circle cx="48" cy="48" r="5" fill="#fff6e6" />
+      <circle cx="72" cy="48" r="5" fill="#fff6e6" />
+      <ellipse cx="60" cy="66" rx="7" ry="5" fill="#f6b93b" />
+    </g>
+    <g transform="translate(470 330)">
+      <path d="M0 80 Q30 0 66 40 Q86 10 110 40 Q108 80 60 100 Q20 100 0 80Z" fill="#f6b93b" />
+      <path d="M22 26 L34 0 L44 28Z M80 24 L92 0 L100 28Z" fill="#f6b93b" />
+      <circle cx="40" cy="52" r="5" fill="#0f5a46" />
+      <circle cx="72" cy="52" r="5" fill="#0f5a46" />
+    </g>
+  </svg>
+)}
+
+{name === 'dog' && (
+  <svg class="nv-art nv-art--pet" width={size} height={size} viewBox="0 0 96 96" {...a11y}>
+    <rect width="96" height="96" rx="28" fill="#8fd3f4" />
+    <ellipse cx="30" cy="40" rx="13" ry="22" fill="#0f5a46" transform="rotate(12 30 40)" />
+    <ellipse cx="66" cy="40" rx="13" ry="22" fill="#0f5a46" transform="rotate(-12 66 40)" />
+    <circle cx="48" cy="48" r="26" fill="#f6b93b" />
+    <ellipse cx="48" cy="60" rx="12" ry="9" fill="#fff6e6" />
+    <circle cx="39" cy="44" r="3.4" fill="#0f5a46" />
+    <circle cx="57" cy="44" r="3.4" fill="#0f5a46" />
+    <ellipse cx="48" cy="57" rx="4" ry="3" fill="#0f5a46" />
+  </svg>
+)}
+
+{name === 'cat' && (
+  <svg class="nv-art nv-art--pet" width={size} height={size} viewBox="0 0 96 96" {...a11y}>
+    <rect width="96" height="96" rx="28" fill="#fff6e6" />
+    <path d="M20 42 L24 14 L44 32Z M76 42 L72 14 L52 32Z" fill="#2fa873" />
+    <ellipse cx="48" cy="54" rx="30" ry="26" fill="#2fa873" />
+    <circle cx="38" cy="50" r="3.6" fill="#fff6e6" />
+    <circle cx="58" cy="50" r="3.6" fill="#fff6e6" />
+    <path d="M45 60 L51 60 L48 63Z" fill="#0f5a46" />
+    <path d="M22 60 H34 M74 60 H62" stroke="#0f5a46" stroke-width="2.2" stroke-linecap="round" />
+  </svg>
+)}
+
+{name === 'rabbit' && (
+  <svg class="nv-art nv-art--pet" width={size} height={size} viewBox="0 0 96 96" {...a11y}>
+    <rect width="96" height="96" rx="28" fill="#fff6e6" />
+    <ellipse cx="37" cy="26" rx="8" ry="24" fill="#8fd3f4" />
+    <ellipse cx="60" cy="26" rx="8" ry="24" fill="#8fd3f4" />
+    <ellipse cx="48" cy="60" rx="28" ry="24" fill="#8fd3f4" />
+    <circle cx="39" cy="56" r="3.4" fill="#0f5a46" />
+    <circle cx="57" cy="56" r="3.4" fill="#0f5a46" />
+    <ellipse cx="48" cy="66" rx="4" ry="3" fill="#f6b93b" />
+  </svg>
+)}
+
+{name === 'bird' && (
+  <svg class="nv-art nv-art--pet" width={size} height={size} viewBox="0 0 96 96" {...a11y}>
+    <rect width="96" height="96" rx="28" fill="#8fd3f4" />
+    <path d="M18 60 Q28 30 58 34 Q74 36 80 48 Q66 70 40 72 Q24 72 18 60Z" fill="#2fa873" />
+    <circle cx="60" cy="38" r="15" fill="#2fa873" />
+    <path d="M72 36 L86 42 L72 46Z" fill="#f6b93b" />
+    <circle cx="62" cy="35" r="3.4" fill="#0f5a46" />
+    <path d="M28 66 L24 80 M36 68 L36 82" stroke="#0f5a46" stroke-width="2.4" stroke-linecap="round" />
+  </svg>
+)}
+
+{name === 'stetho' && (
+  <svg class="nv-art nv-art--stetho" width={size} height={size} viewBox="0 0 64 64" {...a11y}>
+    <path d="M16 8 V26 A12 12 0 0 0 40 26 V8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+    <path d="M40 34 V40 A10 10 0 0 0 60 40 V34" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+    <circle cx="50" cy="30" r="5" fill="none" stroke="currentColor" stroke-width="4" />
+  </svg>
+)}
+
+<style>
+  .nv-art { display: block; }
+  .nv-art--hero { width: 100%; height: auto; }
+  .nv-art--pet { border-radius: 28px; }
+</style>

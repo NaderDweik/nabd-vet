@@ -1,0 +1,92 @@
+{
+  "hero": {
+    "id": "pr6Blqs0yWA",
+    "raw": "https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def",
+    "w": 6240,
+    "h": 4160,
+    "color": "#737359",
+    "blur": "LMHn.~:$.T00_3D$XTWA9FNGIAX9",
+    "alt": {
+      "en": "Veterinarian gently examining a tabby cat in a bright clinic",
+      "ar": "طبيبة بيطرية تفحص قطة بلطف داخل عيادة مشرقة"
+    },
+    "author": "Parker Coffman",
+    "authorUrl": "https://unsplash.com/@lowmurmer",
+    "link": "https://unsplash.com/photos/woman-in-white-shirt-holding-brown-tabby-cat-pr6Blqs0yWA"
+  },
+  "vet-omar": {
+    "id": "XqMo4OlBnh0",
+    "raw": "https://images.unsplash.com/photo-1758691463582-11aea602cd4a",
+    "w": 3840,
+    "h": 2160,
+    "color": "#264040",
+    "blur": "LUEy;{NG4n?b4Ts:%gRPMxRjWVWB",
+    "alt": {
+      "en": "Smiling veterinarian in a white coat with a stethoscope",
+      "ar": "طبيب بيطري مبتسم يرتدي معطفا أبيض وسماعة طبية"
+    },
+    "author": "Vitaly Gariev",
+    "authorUrl": "https://unsplash.com/@silverkblack",
+    "link": "https://unsplash.com/photos/a-smiling-doctor-with-glasses-and-stethoscope-stands-arms-crossed-XqMo4OlBnh0"
+  },
+  "pet-dog": {
+    "id": "N04FIfHhv_k",
+    "raw": "https://images.unsplash.com/photo-1561037404-61cd46aa615b",
+    "w": 6000,
+    "h": 4000,
+    "color": "#f3d9c0",
+    "blur": "LTPFZU?H}[4:RQofW-of?aNGE1%2",
+    "alt": {
+      "en": "Small terrier dog portrait against a soft peach background",
+      "ar": "صورة لكلب صغير على خلفية خوخية ناعمة"
+    },
+    "author": "Victor G",
+    "authorUrl": "https://unsplash.com/@victor_vector",
+    "link": "https://unsplash.com/photos/black-and-white-short-coated-dog-N04FIfHhv_k"
+  },
+  "pet-cat": {
+    "id": "ZCHj_2lJP00",
+    "raw": "https://images.unsplash.com/photo-1592194996308-7b43878e84a6",
+    "w": 5304,
+    "h": 7952,
+    "color": "#a6d9d9",
+    "blur": "LRJcqDIUL3s..mX8rXRPOZnirWXT",
+    "alt": {
+      "en": "Ginger kitten reaching up a paw against a pale blue background",
+      "ar": "قطة صغيرة تمد مخلبها للأعلى على خلفية زرقاء فاتحة"
+    },
+    "author": "Alvan Nee",
+    "authorUrl": "https://unsplash.com/@alvannee",
+    "link": "https://unsplash.com/photos/white-and-brown-long-fur-cat-ZCHj_2lJP00"
+  },
+  "pet-rabbit": {
+    "id": "itpDX9TZU1I",
+    "raw": "https://images.unsplash.com/photo-1704987941655-bed7e2b0d5a6",
+    "w": 4272,
+    "h": 2848,
+    "color": "#f3f3f3",
+    "blur": "LnQ9.mxu~qRj%MM{Rj%M?bf6IUaz",
+    "alt": {
+      "en": "Fluffy lop-eared rabbit on a white background",
+      "ar": "أرنب رقيق بأذنين متدليتين على خلفية بيضاء"
+    },
+    "author": "Javier Balseiro",
+    "authorUrl": "https://unsplash.com/@javier_balseiro",
+    "link": "https://unsplash.com/photos/a-small-brown-and-white-rabbit-sitting-on-top-of-a-white-floor-itpDX9TZU1I"
+  },
+  "pet-bird": {
+    "id": "OaxxuJGqlVU",
+    "raw": "https://images.unsplash.com/photo-1602009941965-2bdde47c6e27",
+    "w": 2440,
+    "h": 3645,
+    "color": "#d9d9d9",
+    "blur": "LiJuMjx@?KjK_3RiWCWFxeoMR%WU",
+    "alt": {
+      "en": "Green parrot on a light background",
+      "ar": "ببغاء أخضر على خلفية فاتحة"
+    },
+    "author": "David Vives",
+    "authorUrl": "https://unsplash.com/@davidvives",
+    "link": "https://unsplash.com/photos/green-and-yellow-bird-on-white-surface-OaxxuJGqlVU"
+  }
+}

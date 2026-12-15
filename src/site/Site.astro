@@ -1,0 +1,1374 @@
+---
+import { content, SPECIES, symptoms, type Species } from './content';
+import Logo from './Logo.astro';
+import Art from './Art.astro';
+import Photo from '../Photo.astro';
+import { photosFor } from '../photo';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const t = content[lang];
+const isAr = lang === 'ar';
+const EMERGENCY_TEL = 'tel:+962795550199';
+const ph = photosFor('nabd-vet');
+const VET_SLOTS = ['vet-rania', 'vet-omar', 'vet-samar'];
+const CLINIC_TEL = 'tel:+96265550142';
+---
+
+<div class="nv" data-nv data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
+  <a class="nv-skip" href="#nv-main">{t.nav.skip}</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="nv-head" data-nv-head>
+    <div class="nv-head__in">
+      <a class="nv-logo" href="#/" aria-label={t.brand.homeLabel}>
+        <Logo lang={lang} size={44} />
+      </a>
+
+      <nav class="nv-nav" aria-label={t.nav.primary}>
+        <ul>
+          {t.nav.items.map((i) => (
+            <li><a href={i.href} data-nv-nav={i.id || 'home'}>{i.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="nv-head__act">
+        <a class="nv-btn nv-btn--sun nv-head__cta" href="#/book">{t.nav.cta}</a>
+        <button class="nv-burger" type="button" aria-expanded="false" aria-controls="nv-menu" data-nv-burger>
+          <span class="nv-burger__lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="nv-sr" data-nv-burger-label>{t.nav.menu}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="nv-menu" id="nv-menu" data-nv-menu hidden>
+      <nav aria-label={t.nav.primary}>
+        <ul>
+          {t.nav.items.map((i) => (
+            <li><a href={i.href} data-nv-nav={i.id || 'home'}>{i.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="nv-btn nv-btn--sun nv-btn--block" href="#/book">{t.nav.cta}</a>
+    </div>
+  </header>
+
+  <main id="nv-main" class="nv-main" tabindex="-1">
+    <!-- ================= HOME ================= -->
+    <section class="nv-view" data-view="home" aria-labelledby="nv-h-home">
+      <div class="nv-hero">
+        <div class="nv-wrap nv-hero__grid">
+          <div class="nv-hero__text">
+            <p class="nv-kicker">{t.home.kicker}</p>
+            <h1 class="nv-hero__title" id="nv-h-home" tabindex="-1" data-nv-title>
+              <span class="nv-hero__l">{t.home.hero[0]}</span>
+              <span class="nv-hero__l nv-hero__l--em">{t.home.hero[1]}</span>
+            </h1>
+            <p class="nv-lede">{t.home.lede}</p>
+            <div class="nv-actions">
+              <a class="nv-btn nv-btn--ink" href="#/book">{t.home.ctaBook}</a>
+              <a class="nv-btn nv-btn--ghost" href="#/pets">{t.home.ctaPets}</a>
+            </div>
+            <p class="nv-note">{t.home.heroNote}</p>
+          </div>
+          <div class={ph.hero ? 'nv-hero__art nv-hero__art--photo' : 'nv-hero__art'}>
+            {ph.hero ? (
+              <Photo p={ph.hero} lang={lang} ar={640 / 520} width={960} sizes="(max-width: 900px) 100vw, 50vw" priority />
+            ) : (
+              <Art name="hero" label={t.home.hero.join(' ')} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div class="nv-wrap">
+        <aside class="nv-emergency-strip" aria-labelledby="nv-h-em">
+          <div>
+            <h2 id="nv-h-em">{t.home.emergencyTitle}</h2>
+            <p>{t.home.emergencyBody}</p>
+          </div>
+          <a class="nv-btn nv-btn--sun" href={EMERGENCY_TEL}><span dir="ltr">+962 79 555 0199</span></a>
+        </aside>
+      </div>
+
+      <section class="nv-wrap nv-statsband" aria-label={t.home.statsTitle}>
+        {t.home.stats.map((s) => (
+          <div class="nv-stat"><b>{s.n}</b><span>{s.l}</span></div>
+        ))}
+      </section>
+
+      <section class="nv-wrap nv-section" aria-labelledby="nv-h-services">
+        <div class="nv-sechead">
+          <h2 class="nv-h2" id="nv-h-services">{t.home.servicesTitle}</h2>
+        </div>
+        <div class="nv-grid nv-grid--4">
+          {t.home.services.map((s) => (
+            <article class="nv-card">
+              <h3>{s.t}</h3>
+              <p>{s.x}</p>
+              <span class="nv-card__meta">{s.p}</span>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="nv-wrap nv-section" aria-labelledby="nv-h-how">
+        <h2 class="nv-h2" id="nv-h-how">{t.home.howTitle}</h2>
+        <ol class="nv-how">
+          {t.home.how.map((s, i) => (
+            <li class="nv-how__item">
+              <span class="nv-how__n">{String(i + 1)}</span>
+              <h3>{s.t}</h3>
+              <p>{s.x}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="nv-wrap nv-section" aria-labelledby="nv-h-vets">
+        <div class="nv-sechead">
+          <h2 class="nv-h2" id="nv-h-vets">{t.home.vetsTitle}</h2>
+          <a class="nv-link" href="#/team">{t.home.vetsCta}</a>
+        </div>
+        <div class="nv-grid nv-grid--3">
+          {t.team.vets.map((v, i) => (
+            <article class="nv-vet">
+              {ph[VET_SLOTS[i]] ? (
+                <span class="nv-vet__art ph-team"><Photo p={ph[VET_SLOTS[i]]} lang={lang} ar={1} width={144} sizes="72px" /></span>
+              ) : (
+                <span class="nv-vet__art"><Art name="stetho" size={44} /></span>
+              )}
+              <h3>{v.name}</h3>
+              <p class="nv-vet__role">{v.role}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="nv-wrap nv-quote" aria-label={t.home.quoteBy}>
+        <blockquote>
+          <p>“{t.home.quote}”</p>
+          <footer>— {t.home.quoteBy}</footer>
+        </blockquote>
+      </section>
+    </section>
+
+    <!-- ================= PETS ================= -->
+    <section class="nv-view" data-view="pets" aria-labelledby="nv-h-pets" hidden>
+      <div class="nv-wrap">
+        <p class="nv-kicker">{t.pets.kicker}</p>
+        <h1 class="nv-h1" id="nv-h-pets" tabindex="-1" data-nv-title>{t.pets.title}</h1>
+        <p class="nv-lede">{t.pets.lede}</p>
+
+        <div class="nv-split">
+          <div class="nv-panel">
+            <h2 class="nv-h2">{t.pets.formTitle}</h2>
+            <form class="nv-form" data-nv-pet-form novalidate>
+              <div class="nv-field">
+                <label for="nv-p-name">{t.pets.name}</label>
+                <input id="nv-p-name" data-nv-f="name" type="text" maxlength="40" autocomplete="off" aria-describedby="nv-e-name" />
+                <p class="nv-err" id="nv-e-name" data-nv-err="name" hidden></p>
+              </div>
+              <div class="nv-field">
+                <label for="nv-p-species">{t.pets.species}</label>
+                <select id="nv-p-species" data-nv-f="species" aria-describedby="nv-e-species">
+                  <option value="">{t.pets.chooseSpecies}</option>
+                  {SPECIES.map((s) => <option value={s}>{t.species[s]}</option>)}
+                </select>
+                <p class="nv-err" id="nv-e-species" data-nv-err="species" hidden></p>
+              </div>
+              <div class="nv-field">
+                <label for="nv-p-breed">{t.pets.breed}</label>
+                <input id="nv-p-breed" data-nv-f="breed" type="text" maxlength="60" autocomplete="off" aria-describedby="nv-e-breed" />
+                <p class="nv-err" id="nv-e-breed" data-nv-err="breed" hidden></p>
+              </div>
+              <div class="nv-row2">
+                <div class="nv-field">
+                  <label for="nv-p-birth">{t.pets.birth}</label>
+                  <input id="nv-p-birth" data-nv-f="birth" type="date" aria-describedby="nv-e-birth" />
+                  <p class="nv-err" id="nv-e-birth" data-nv-err="birth" hidden></p>
+                </div>
+                <div class="nv-field">
+                  <label for="nv-p-weight">{t.pets.weight}</label>
+                  <input id="nv-p-weight" data-nv-f="weight" type="number" inputmode="decimal" step="0.1" min="0.1" max="90" aria-describedby="nv-e-weight" />
+                  <p class="nv-err" id="nv-e-weight" data-nv-err="weight" hidden></p>
+                </div>
+              </div>
+              <button class="nv-btn nv-btn--ink nv-btn--block" type="submit" data-nv-pet-submit>{t.pets.add}</button>
+            </form>
+          </div>
+
+          <div class="nv-panel">
+            <h2 class="nv-h2">{t.pets.listTitle}</h2>
+            <ul class="nv-pets" data-nv-pet-list></ul>
+            <p class="nv-empty" data-nv-pet-empty hidden>{t.pets.empty}</p>
+          </div>
+        </div>
+
+        <div class="nv-panel nv-detail" data-nv-detail hidden>
+          <div class="nv-detail__head">
+            <span class="nv-detail__art" data-nv-d-art></span>
+            <div>
+              <h2 class="nv-h2" data-nv-d="name"></h2>
+              <p class="nv-muted" data-nv-d="facts"></p>
+            </div>
+            <button class="nv-btn nv-btn--ghost nv-btn--small" type="button" data-nv-remove-current>{t.pets.removePet}</button>
+          </div>
+          <div class="nv-stats2">
+            <div class="nv-stat2"><span>{t.pets.latest}</span><b data-nv-d="latest"></b></div>
+            <div class="nv-stat2"><span>{t.pets.change}</span><b data-nv-d="change"></b></div>
+          </div>
+
+          <div class="nv-split nv-split--wide">
+            <div>
+              <h3 class="nv-h3">{t.pets.weightTitle}</h3>
+              <div class="nv-chart" data-nv-chart></div>
+              <p class="nv-muted" data-nv-chart-empty>{t.pets.weightEmpty}</p>
+            </div>
+            <div>
+              <form class="nv-form nv-form--inline" data-nv-weight-form novalidate>
+                <div class="nv-field">
+                  <label for="nv-w-day">{t.pets.weightDay}</label>
+                  <input id="nv-w-day" data-nv-f="day" type="date" aria-describedby="nv-e-wday" />
+                  <p class="nv-err" id="nv-e-wday" data-nv-err="day" hidden></p>
+                </div>
+                <div class="nv-field">
+                  <label for="nv-w-kg">{t.pets.weightKg}</label>
+                  <input id="nv-w-kg" data-nv-f="weight" type="number" inputmode="decimal" step="0.1" min="0.1" max="90" aria-describedby="nv-e-wkg" />
+                  <p class="nv-err" id="nv-e-wkg" data-nv-err="weight" hidden></p>
+                </div>
+                <button class="nv-btn nv-btn--ink" type="submit" data-nv-weight-submit>{t.pets.weightAdd}</button>
+              </form>
+              <ol class="nv-log" data-nv-weight-list></ol>
+            </div>
+          </div>
+        </div>
+        <p class="nv-empty nv-detail-empty" data-nv-detail-empty>{t.pets.detailEmpty}</p>
+      </div>
+    </section>
+
+    <!-- ================= VACCINES ================= -->
+    <section class="nv-view" data-view="vaccines" aria-labelledby="nv-h-vax" hidden>
+      <div class="nv-wrap">
+        <p class="nv-kicker">{t.vax.kicker}</p>
+        <h1 class="nv-h1" id="nv-h-vax" tabindex="-1" data-nv-title>{t.vax.title}</h1>
+        <p class="nv-lede">{t.vax.lede}</p>
+
+        <div class="nv-vax-bar" data-nv-vax-bar>
+          <div class="nv-field nv-field--pick">
+            <label for="nv-v-pet">{t.vax.pick}</label>
+            <select id="nv-v-pet" data-nv-vax-pet></select>
+          </div>
+          <p class="nv-summary" data-nv-vax-summary aria-live="polite"></p>
+        </div>
+
+        <p class="nv-note nv-note--box" data-nv-vax-bird hidden>{t.vax.noSchedule}</p>
+        <ol class="nv-doses" data-nv-vax-list></ol>
+        <p class="nv-empty" data-nv-vax-empty hidden>
+          {t.vax.none} <a class="nv-link" href="#/pets">{t.vax.addLink}</a>
+        </p>
+        <p class="nv-muted nv-disclaimer">{t.vax.disclaimer}</p>
+      </div>
+    </section>
+
+    <!-- ================= BOOK ================= -->
+    <section class="nv-view" data-view="book" aria-labelledby="nv-h-book" hidden>
+      <div class="nv-wrap">
+        <p class="nv-kicker">{t.book.kicker}</p>
+        <h1 class="nv-h1" id="nv-h-book" tabindex="-1" data-nv-title>{t.book.title}</h1>
+        <p class="nv-lede">{t.book.lede}</p>
+
+        <div class="nv-split">
+          <div class="nv-panel">
+            <form class="nv-form" data-nv-book-form novalidate>
+              <div class="nv-field">
+                <label for="nv-b-pet">{t.book.pet}</label>
+                <select id="nv-b-pet" data-nv-f="pet" aria-describedby="nv-be-pet"></select>
+                <p class="nv-err" id="nv-be-pet" data-nv-err="pet" hidden></p>
+              </div>
+              <div class="nv-row2">
+                <div class="nv-field">
+                  <label for="nv-b-day">{t.book.date}</label>
+                  <input id="nv-b-day" data-nv-f="day" type="date" aria-describedby="nv-be-day" />
+                  <p class="nv-err" id="nv-be-day" data-nv-err="day" hidden></p>
+                </div>
+                <div class="nv-field">
+                  <label for="nv-b-time">{t.book.time}</label>
+                  <select id="nv-b-time" data-nv-f="time" aria-describedby="nv-be-time"></select>
+                  <p class="nv-err" id="nv-be-time" data-nv-err="time" hidden></p>
+                </div>
+              </div>
+
+              <fieldset class="nv-fieldset">
+                <legend>{t.book.symptomsTitle}</legend>
+                <p class="nv-muted">{t.book.symptomsLede}</p>
+                <div class="nv-syms">
+                  {symptoms.map((s) => (
+                    <label class={`nv-sym nv-sym--${s.level}`}>
+                      <input type="checkbox" value={s.id} data-nv-sym />
+                      <span>{s.text[lang]}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div class="nv-field">
+                <label for="nv-b-note">{t.book.notes}</label>
+                <textarea id="nv-b-note" data-nv-f="note" rows="3" maxlength="300"></textarea>
+              </div>
+
+              <div class="nv-banner nv-banner--emergency" data-nv-emergency role="alert" hidden>
+                <strong>{t.book.emergencyTitle}</strong>
+                <p>{t.book.emergencyBody}</p>
+                <a class="nv-btn nv-btn--sun" href={EMERGENCY_TEL}><span dir="ltr">{t.book.emergencyCall}</span></a>
+              </div>
+              <div class="nv-banner nv-banner--urgent" data-nv-urgent role="status" hidden>
+                <strong>{t.book.urgentTitle}</strong>
+                <p>{t.book.urgentBody}</p>
+                <a class="nv-link" href={CLINIC_TEL}><span dir="ltr">+962 6 555 0142</span></a>
+              </div>
+
+              <div class="nv-triage">
+                <h3 class="nv-h3">{t.book.triageTitle}</h3>
+                <p data-nv-triage aria-live="polite" data-level="routine">{t.book.triage.routine}</p>
+              </div>
+
+              <p class="nv-empty" data-nv-book-nopets hidden>
+                {t.book.noPets} <a class="nv-link" href="#/pets">{t.book.addLink}</a>
+              </p>
+              <button class="nv-btn nv-btn--ink nv-btn--block" type="submit" data-nv-book-submit>{t.book.submit}</button>
+            </form>
+          </div>
+
+          <div class="nv-panel">
+            <h2 class="nv-h2">{t.book.upcoming}</h2>
+            <ul class="nv-appts" data-nv-appts></ul>
+            <p class="nv-empty" data-nv-appts-empty>{t.book.noUpcoming}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEAM ================= -->
+    <section class="nv-view" data-view="team" aria-labelledby="nv-h-team" hidden>
+      <div class="nv-wrap">
+        <p class="nv-kicker">{t.team.kicker}</p>
+        <h1 class="nv-h1" id="nv-h-team" tabindex="-1" data-nv-title>{t.team.title}</h1>
+        <p class="nv-lede">{t.team.lede}</p>
+        <div class="nv-grid nv-grid--3 nv-team">
+          {t.team.vets.map((v, i) => (
+            <article class="nv-card nv-card--vet">
+              {ph[VET_SLOTS[i]] ? (
+                <span class="nv-vet__art ph-team"><Photo p={ph[VET_SLOTS[i]]} lang={lang} ar={1} width={144} sizes="72px" /></span>
+              ) : (
+                <span class="nv-vet__art"><Art name="stetho" size={44} /></span>
+              )}
+              <h3>{v.name}</h3>
+              <p class="nv-vet__role">{v.role}</p>
+              <p>{v.bio}</p>
+            </article>
+          ))}
+        </div>
+        <div class="nv-panel nv-hours">
+          <h2 class="nv-h3">{t.team.hoursTitle}</h2>
+          <p>{t.team.hours}</p>
+          <a class="nv-btn nv-btn--ink" href="#/book">{t.team.cta}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 404 ================= -->
+    <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
+      <div class="nv-wrap nv-missing__card">
+        <p class="nv-kicker">{t.missing.kicker}</p>
+        <h1 class="nv-h1" id="nv-h-missing" tabindex="-1" data-nv-title>{t.missing.title}</h1>
+        <p class="nv-lede">{t.missing.body}</p>
+        <a class="nv-btn nv-btn--ink" href="#/">{t.missing.cta}</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Species artwork, cloned by the script for pet cards and the detail panel -->
+  {SPECIES.map((sp) => (
+    <template data-nv-art={sp}>
+      {ph[`pet-${sp}`] ? (
+        <span class="nv-pet__photo"><Photo p={ph[`pet-${sp}`]} lang={lang} ar={1} width={112} sizes="56px" /></span>
+      ) : (
+        <Art name={sp} size={56} label="" />
+      )}
+    </template>
+  ))}
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="nv-foot">
+    <div class="nv-wrap nv-foot__grid">
+      <div>
+        <a class="nv-logo" href="#/" aria-label={t.brand.homeLabel}>
+          <Logo lang={lang} tone="light" size={44} />
+        </a>
+        <p class="nv-foot__tag">{t.footer.tagline}</p>
+      </div>
+      <div>
+        <h2 class="nv-foot__h">{t.footer.addrTitle}</h2>
+        <address class="nv-foot__addr">
+          {t.footer.address.map((a) => <span>{a}</span>)}
+          <span dir="ltr">{t.footer.phone}</span>
+          <span dir="ltr">{t.footer.emergency}</span>
+        </address>
+      </div>
+      <div>
+        <h2 class="nv-foot__h">{t.footer.hoursTitle}</h2>
+        <p class="nv-foot__addr"><span>{t.footer.hours}</span></p>
+      </div>
+      <div>
+        <h2 class="nv-foot__h">{t.footer.navTitle}</h2>
+        <ul class="nv-foot__links">
+          {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="nv-wrap nv-foot__bar">
+      <p>{t.footer.rights}</p>
+      <a href="#nv-main">{t.footer.top}</a>
+    </div>
+  </footer>
+
+  <div class="nv-toast" data-nv-toast role="status" hidden></div>
+  <p class="nv-sr" aria-live="polite" data-nv-live></p>
+</div>
+
+<script>
+  import {
+    content,
+    vaxNames,
+    type Level,
+    type Species,
+  } from './content';
+  import {
+    STATUS_ORDER,
+    SLOTS,
+    ageParts,
+    buildSchedule,
+    chartGeom,
+    cleanAppts,
+    cleanDone,
+    cleanPets,
+    cleanWeights,
+    loadKey,
+    localToday,
+    newId,
+    parseDay,
+    saveKey,
+    seriesFor,
+    slotTaken,
+    triage,
+    validateBooking,
+    validatePet,
+    validateWeight,
+    type Appt,
+    type Dose,
+    type FieldError,
+    type Pet,
+    type WeightEntry,
+  } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang: 'en' | 'ar' = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const t = content[lang];
+    const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const today = localToday();
+    const PE = t.pets.errors as Record<string, Record<string, string>>;
+    const BE = t.book.errors as Record<string, Record<string, string>>;
+
+    const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root): T | null => scope.querySelector(sel) as T | null;
+    const $$ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root): T[] => Array.from(scope.querySelectorAll(sel)) as T[];
+    const el = (tag: string, cls = '', text?: string): HTMLElement => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const dayLabel = (day: string) => {
+      const ms = parseDay(day);
+      if (ms === null) return day;
+      return new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(ms));
+    };
+    const petById = (id: string): Pet | null => pets.find((p) => p.id === id) ?? null;
+    const ageText = (p: Pet) => {
+      const a = ageParts(p.birth, today);
+      return t.pets.age(a.years, a.months);
+    };
+    const errText = (group: Record<string, Record<string, string>>, field: string, code: string) => group[field]?.[code] ?? '';
+    const fieldVal = (scope: ParentNode, field: string) => $<HTMLInputElement>(`[data-nv-f="${field}"]`, scope)?.value ?? '';
+    const setErr = (scope: ParentNode, field: string, msg: string) => {
+      const err = $<HTMLElement>(`[data-nv-err="${field}"]`, scope);
+      const input = $<HTMLElement>(`[data-nv-f="${field}"]`, scope);
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+      input?.setAttribute('aria-invalid', String(!!msg));
+    };
+    const clearErrs = (scope: ParentNode) => {
+      $$<HTMLElement>('[data-nv-err]', scope).forEach((e) => {
+        e.textContent = '';
+        e.hidden = true;
+      });
+      $$<HTMLElement>('[data-nv-f]', scope).forEach((i) => i.removeAttribute('aria-invalid'));
+    };
+    const fillPets = (sel: HTMLSelectElement, keep: string, placeholder: string) => {
+      const prev = keep || sel.value;
+      sel.textContent = '';
+      sel.append(new Option(placeholder, ''));
+      for (const p of pets) sel.append(new Option(p.name, p.id));
+      sel.value = pets.some((p) => p.id === prev) ? prev : '';
+    };
+    const cloneArt = (species: Species): HTMLElement => {
+      const wrap = el('span', 'nv-pet__art');
+      const tpl = $<HTMLTemplateElement>(`template[data-nv-art="${species}"]`);
+      if (tpl) wrap.append(tpl.content.cloneNode(true));
+      return wrap;
+    };
+
+    /* ---------- live region + toast ---------- */
+    const live = $('[data-nv-live]');
+    const announce = (msg: string) => {
+      if (live) live.textContent = msg;
+    };
+    const toastEl = $<HTMLElement>('[data-nv-toast]');
+    let toastTimer = 0;
+    const toast = (msg: string) => {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toastEl.hidden = true;
+      }, 2800);
+      announce(msg);
+    };
+
+    /* ---------- header + mobile menu ---------- */
+    const head = $<HTMLElement>('[data-nv-head]');
+    const burger = $<HTMLButtonElement>('[data-nv-burger]');
+    const burgerLabel = $('[data-nv-burger-label]');
+    const menu = $<HTMLElement>('[data-nv-menu]');
+    const setMenu = (open: boolean) => {
+      if (!burger || !menu) return;
+      burger.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      if (burgerLabel) burgerLabel.textContent = open ? t.nav.close : t.nav.menu;
+    };
+    burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        burger.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1040) setMenu(false);
+    });
+    window.addEventListener('scroll', () => head?.classList.toggle('is-scrolled', window.scrollY > 8), { passive: true });
+
+    /* ---------- state (every store read is wrapped in logic.ts) ---------- */
+    let pets: Pet[] = cleanPets(loadKey('pets', []));
+    let weights: WeightEntry[] = cleanWeights(loadKey('weights', []));
+    let appts: Appt[] = cleanAppts(loadKey('appts', []));
+    let done: Record<string, string> = cleanDone(loadKey('vax', {}));
+    let selId = pets[0]?.id ?? '';
+    let vaxId = pets[0]?.id ?? '';
+    let busy = false;
+
+    const syncWeight = (petId: string) => {
+      const p = petById(petId);
+      const s = seriesFor(weights, petId);
+      if (p && s.length) p.weight = s[s.length - 1].kg;
+    };
+
+    /* ---------- PETS ---------- */
+    const petList = $<HTMLElement>('[data-nv-pet-list]');
+    const petEmpty = $<HTMLElement>('[data-nv-pet-empty]');
+    const petForm = $<HTMLFormElement>('[data-nv-pet-form]');
+    const petSubmit = $<HTMLButtonElement>('[data-nv-pet-submit]');
+    const birthIn = $<HTMLInputElement>('#nv-p-birth');
+    const dayIn = $<HTMLInputElement>('#nv-w-day');
+    if (birthIn) birthIn.max = today;
+    if (dayIn) dayIn.max = today;
+
+    const renderPetList = () => {
+      if (!petList) return;
+      if (!pets.some((p) => p.id === selId)) selId = pets[0]?.id ?? '';
+      petList.textContent = '';
+      if (petEmpty) petEmpty.hidden = pets.length > 0;
+      for (const p of pets) {
+        const li = el('li', 'nv-pet' + (p.id === selId ? ' is-selected' : ''));
+        li.append(cloneArt(p.species));
+        const body = el('div', 'nv-pet__body');
+        body.append(el('h3', 'nv-pet__name', p.name));
+        const facts = [t.species[p.species], p.breed, ageText(p)].filter(Boolean).join(' · ');
+        body.append(el('p', 'nv-muted', facts));
+        body.append(el('p', 'nv-pet__kg', `${p.weight} ${t.common.kg}`));
+        const actions = el('div', 'nv-pet__actions');
+        const pick = el('button', 'nv-btn nv-btn--small nv-btn--ink', p.id === selId ? t.pets.selected : t.pets.pick) as HTMLButtonElement;
+        pick.type = 'button';
+        pick.dataset.nvPick = p.id;
+        pick.setAttribute('aria-pressed', String(p.id === selId));
+        const rm = el('button', 'nv-btn nv-btn--small nv-btn--ghost', t.common.remove) as HTMLButtonElement;
+        rm.type = 'button';
+        rm.dataset.nvRemove = p.id;
+        rm.setAttribute('aria-label', `${t.common.remove} ${p.name}`);
+        actions.append(pick, rm);
+        body.append(actions);
+        li.append(body);
+        petList.append(li);
+      }
+    };
+
+    const renderDetail = () => {
+      const p = petById(selId);
+      const box = $<HTMLElement>('[data-nv-detail]');
+      const empty = $<HTMLElement>('[data-nv-detail-empty]');
+      if (box) box.hidden = !p;
+      if (empty) empty.hidden = !!p;
+      if (!p || !box) return;
+      const art = $<HTMLElement>('[data-nv-d-art]');
+      if (art) {
+        art.textContent = '';
+        art.append(cloneArt(p.species));
+      }
+      const set = (k: string, v: string) => {
+        const n = $<HTMLElement>(`[data-nv-d="${k}"]`);
+        if (n) n.textContent = v;
+      };
+      set('name', p.name);
+      set('facts', [t.species[p.species], p.breed, ageText(p), `${t.pets.birth}: ${dayLabel(p.birth)}`].filter(Boolean).join(' · '));
+      const series = seriesFor(weights, p.id);
+      const first = series[0];
+      const last = series[series.length - 1];
+      set('latest', last ? `${last.kg} ${t.common.kg}` : '—');
+      const delta = first && last ? Math.round((last.kg - first.kg) * 10) / 10 : 0;
+      set('change', first && last ? `${delta > 0 ? '+' : ''}${delta} ${t.common.kg}` : '—');
+
+      const chart = $<HTMLElement>('[data-nv-chart]');
+      const chartEmpty = $<HTMLElement>('[data-nv-chart-empty]');
+      if (chart) {
+        chart.textContent = '';
+        if (series.length >= 2) {
+          const W = 360;
+          const H = 170;
+          const PAD = 24;
+          const g = chartGeom(series, W, H, PAD);
+          const dots = g.points.map((q) => `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="5" class="nv-chart__dot"><title>${q.kg} ${t.common.kg}</title></circle>`).join('');
+          chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="nv-chart__svg" role="img">
+            <line x1="${PAD}" y1="${H - PAD}" x2="${W - PAD}" y2="${H - PAD}" class="nv-chart__axis" />
+            <path d="${g.path}" class="nv-chart__line" fill="none" />${dots}
+            <text x="${PAD}" y="14" class="nv-chart__lbl">${g.max} ${t.common.kg}</text>
+            <text x="${PAD}" y="${H - 4}" class="nv-chart__lbl">${g.min} ${t.common.kg}</text>
+          </svg>`;
+          chart.querySelector('svg')?.setAttribute('aria-label', t.pets.chartLabel(p.name));
+        }
+        chart.hidden = series.length < 2;
+      }
+      if (chartEmpty) chartEmpty.hidden = series.length >= 2;
+
+      const log = $<HTMLElement>('[data-nv-weight-list]');
+      if (log) {
+        log.textContent = '';
+        for (const e of [...series].reverse()) {
+          log.append(el('li', '', `${dayLabel(e.day)} · ${e.kg} ${t.common.kg}`));
+        }
+      }
+      if (dayIn && !dayIn.value) dayIn.value = today;
+    };
+
+    const selectPet = (id: string) => {
+      selId = id;
+      renderPetList();
+      renderDetail();
+    };
+
+    const removePet = (id: string) => {
+      pets = pets.filter((p) => p.id !== id);
+      weights = weights.filter((w) => w.petId !== id);
+      appts = appts.filter((a) => a.petId !== id);
+      done = Object.fromEntries(Object.entries(done).filter(([k]) => !k.startsWith(`${id}|`)));
+      saveKey('pets', pets);
+      saveKey('weights', weights);
+      saveKey('appts', appts);
+      saveKey('vax', done);
+      if (selId === id) selId = pets[0]?.id ?? '';
+      if (vaxId === id) vaxId = pets[0]?.id ?? '';
+      renderAll();
+      toast(t.pets.removed);
+    };
+
+    petList?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const pick = target.closest<HTMLElement>('[data-nv-pick]');
+      const rm = target.closest<HTMLElement>('[data-nv-remove]');
+      if (pick?.dataset.nvPick) selectPet(pick.dataset.nvPick);
+      if (rm?.dataset.nvRemove) removePet(rm.dataset.nvRemove);
+    });
+    $<HTMLButtonElement>('[data-nv-remove-current]')?.addEventListener('click', () => {
+      if (selId) removePet(selId);
+    });
+
+    const setBusy = (btn: HTMLButtonElement | null, on: boolean, label: string, idle: string) => {
+      if (!btn) return;
+      btn.disabled = on;
+      btn.textContent = on ? label : idle;
+      btn.setAttribute('aria-busy', String(on));
+    };
+
+    petForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (busy) return;
+      const v = {
+        name: fieldVal(petForm, 'name'),
+        species: fieldVal(petForm, 'species'),
+        breed: fieldVal(petForm, 'breed'),
+        birth: fieldVal(petForm, 'birth'),
+        weight: fieldVal(petForm, 'weight'),
+      };
+      clearErrs(petForm);
+      const err: FieldError | null = validatePet(v, today);
+      if (err) {
+        setErr(petForm, err.field, errText(PE, err.field, err.code));
+        $<HTMLElement>(`[data-nv-f="${err.field}"]`, petForm)?.focus();
+        return;
+      }
+      busy = true;
+      setBusy(petSubmit, true, t.pets.saving, t.pets.add);
+      window.setTimeout(
+        () => {
+          const kg = Math.round(Number(v.weight) * 10) / 10;
+          const pet: Pet = {
+            id: newId(),
+            name: v.name.trim(),
+            species: v.species as Species,
+            breed: v.breed.trim(),
+            birth: v.birth,
+            weight: kg,
+            createdAt: Date.now(),
+          };
+          pets = [...pets, pet];
+          weights = [...weights, { id: newId(), petId: pet.id, day: today, kg }];
+          selId = pet.id;
+          vaxId = pet.id;
+          saveKey('pets', pets);
+          saveKey('weights', weights);
+          petForm.reset();
+          setBusy(petSubmit, false, t.pets.saving, t.pets.add);
+          busy = false;
+          renderAll();
+          toast(t.pets.added);
+        },
+        reduce ? 0 : 500
+      );
+    });
+
+    const weightForm = $<HTMLFormElement>('[data-nv-weight-form]');
+    const weightSubmit = $<HTMLButtonElement>('[data-nv-weight-submit]');
+    weightForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (busy || !selId) return;
+      const day = fieldVal(weightForm, 'day');
+      const kgRaw = fieldVal(weightForm, 'weight');
+      clearErrs(weightForm);
+      const err = validateWeight(day, kgRaw, today);
+      if (err) {
+        setErr(weightForm, err.field, errText(PE, err.field, err.code));
+        $<HTMLElement>(`[data-nv-f="${err.field}"]`, weightForm)?.focus();
+        return;
+      }
+      busy = true;
+      setBusy(weightSubmit, true, t.pets.weightSaving, t.pets.weightAdd);
+      window.setTimeout(
+        () => {
+          const kg = Math.round(Number(kgRaw) * 10) / 10;
+          weights = [...weights, { id: newId(), petId: selId, day, kg }];
+          saveKey('weights', weights);
+          syncWeight(selId);
+          saveKey('pets', pets);
+          const kgIn = $<HTMLInputElement>('[data-nv-f="weight"]', weightForm);
+          if (kgIn) kgIn.value = '';
+          setBusy(weightSubmit, false, t.pets.weightSaving, t.pets.weightAdd);
+          busy = false;
+          renderPetList();
+          renderDetail();
+          toast(t.pets.weighed);
+        },
+        reduce ? 0 : 300
+      );
+    });
+
+    /* ---------- VACCINES ---------- */
+    const vaxSel = $<HTMLSelectElement>('[data-nv-vax-pet]');
+    const vaxList = $<HTMLElement>('[data-nv-vax-list]');
+    const vaxEmpty = $<HTMLElement>('[data-nv-vax-empty]');
+    const vaxBar = $<HTMLElement>('[data-nv-vax-bar]');
+    const vaxSum = $<HTMLElement>('[data-nv-vax-summary]');
+    const vaxBird = $<HTMLElement>('[data-nv-vax-bird]');
+
+    const renderVax = () => {
+      if (!vaxList) return;
+      const p = petById(vaxId);
+      if (vaxSel) fillPets(vaxSel, vaxId, t.vax.pick);
+      if (vaxBar) vaxBar.hidden = pets.length === 0;
+      if (vaxEmpty) vaxEmpty.hidden = pets.length > 0;
+      vaxList.textContent = '';
+      if (vaxSum) vaxSum.textContent = '';
+      if (vaxBird) vaxBird.hidden = !(p && p.species === 'bird');
+      if (!p || p.species === 'bird') return;
+
+      const doses: Dose[] = buildSchedule(p, today, done).sort(
+        (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || (a.dueDay < b.dueDay ? -1 : 1)
+      );
+      const counts = { overdue: 0, due: 0, done: 0 };
+      for (const d of doses) counts[d.status] += 1;
+      if (vaxSum) vaxSum.textContent = t.vax.summary(counts.overdue, counts.due, counts.done);
+
+      for (const d of doses) {
+        const name = vaxNames[d.vax][lang];
+        const li = el('li', `nv-dose is-${d.status}`);
+        const info = el('div', 'nv-dose__info');
+        info.append(el('h3', 'nv-dose__name', name));
+        const when = d.status === 'done' && d.doneDay ? t.vax.doneOn(dayLabel(d.doneDay)) : t.vax.dueOn(dayLabel(d.dueDay));
+        info.append(el('p', 'nv-muted', when));
+        const badge = el('span', `nv-badge nv-badge--${d.status}`, t.vax[d.status]);
+        info.append(badge);
+        const btn = el('button', 'nv-btn nv-btn--small ' + (d.status === 'done' ? 'nv-btn--ghost' : 'nv-btn--ink'), d.status === 'done' ? t.vax.undo : t.vax.markDone) as HTMLButtonElement;
+        btn.type = 'button';
+        btn.dataset.nvDose = d.key;
+        btn.setAttribute('aria-label', `${name}: ${when}`);
+        li.append(info, btn);
+        vaxList.append(li);
+      }
+    };
+
+    vaxSel?.addEventListener('change', () => {
+      vaxId = vaxSel.value;
+      renderVax();
+    });
+
+    vaxList?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-nv-dose]');
+      const p = petById(vaxId);
+      if (!btn?.dataset.nvDose || !p) return;
+      const id = `${p.id}|${btn.dataset.nvDose}`;
+      if (done[id]) {
+        delete done[id];
+        saveKey('vax', done);
+        renderVax();
+        toast(t.vax.unrecorded);
+      } else {
+        done = { ...done, [id]: today };
+        saveKey('vax', done);
+        renderVax();
+        toast(t.vax.recorded);
+      }
+      $<HTMLElement>(`[data-nv-dose="${btn.dataset.nvDose}"]`)?.focus();
+    });
+
+    /* ---------- BOOK ---------- */
+    const bookForm = $<HTMLFormElement>('[data-nv-book-form]');
+    const bookPet = $<HTMLSelectElement>('[data-nv-f="pet"]', root);
+    const bookDay = $<HTMLInputElement>('#nv-b-day');
+    const bookTime = $<HTMLSelectElement>('#nv-b-time');
+    const bookSubmit = $<HTMLButtonElement>('[data-nv-book-submit]');
+    const apptList = $<HTMLElement>('[data-nv-appts]');
+    const apptEmpty = $<HTMLElement>('[data-nv-appts-empty]');
+    const noPets = $<HTMLElement>('[data-nv-book-nopets]');
+    if (bookDay) bookDay.min = today;
+
+    const checkedSymptoms = () => $$<HTMLInputElement>('[data-nv-sym]:checked', bookForm ?? root).map((i) => i.value);
+
+    const renderSlots = () => {
+      if (!bookTime) return;
+      const day = bookDay?.value ?? '';
+      const keep = bookTime.value;
+      bookTime.textContent = '';
+      bookTime.append(new Option(t.book.chooseTime, ''));
+      for (const time of SLOTS) {
+        const taken = (parseDay(day) !== null && slotTaken(day, time)) || appts.some((a) => a.day === day && a.time === time);
+        const opt = new Option(taken ? `${time} · ${t.book.taken}` : time, time);
+        opt.disabled = taken;
+        bookTime.append(opt);
+      }
+      bookTime.value = keep && !bookTime.querySelector(`option[value="${keep}"]:disabled`) ? keep : '';
+    };
+
+    const updateTriage = () => {
+      const level: Level = triage(checkedSymptoms());
+      const box = $<HTMLElement>('[data-nv-triage]');
+      if (box) {
+        box.textContent = t.book.triage[level];
+        box.dataset.level = level;
+      }
+      const em = $<HTMLElement>('[data-nv-emergency]');
+      const ur = $<HTMLElement>('[data-nv-urgent]');
+      if (em) em.hidden = level !== 'emergency';
+      if (ur) ur.hidden = level !== 'urgent';
+      if (bookSubmit) bookSubmit.disabled = level === 'emergency' || pets.length === 0 || busy;
+      return level;
+    };
+
+    const renderAppts = () => {
+      if (!apptList) return;
+      const upcoming = appts.filter((a) => a.day >= today && petById(a.petId)).sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1));
+      apptList.textContent = '';
+      for (const a of upcoming) {
+        const p = petById(a.petId);
+        const li = el('li', 'nv-appt');
+        const info = el('div');
+        info.append(el('h3', 'nv-appt__name', p?.name ?? ''));
+        info.append(el('p', 'nv-muted', t.book.confirm(p?.name ?? '', dayLabel(a.day), a.time)));
+        const cancel = el('button', 'nv-btn nv-btn--small nv-btn--ghost', t.book.cancel) as HTMLButtonElement;
+        cancel.type = 'button';
+        cancel.dataset.nvCancel = a.id;
+        li.append(info, cancel);
+        apptList.append(li);
+      }
+      if (apptEmpty) apptEmpty.hidden = upcoming.length > 0;
+    };
+
+    const renderBook = () => {
+      if (bookPet) fillPets(bookPet, bookPet.value, t.book.choosePet);
+      if (noPets) noPets.hidden = pets.length > 0;
+      renderSlots();
+      updateTriage();
+      renderAppts();
+    };
+
+    bookDay?.addEventListener('change', renderSlots);
+    bookForm?.addEventListener('change', (e) => {
+      if ((e.target as HTMLElement).matches('[data-nv-sym]')) updateTriage();
+    });
+    apptList?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-nv-cancel]');
+      if (!btn?.dataset.nvCancel) return;
+      appts = appts.filter((a) => a.id !== btn.dataset.nvCancel);
+      saveKey('appts', appts);
+      renderSlots();
+      renderAppts();
+      toast(t.book.cancelled);
+    });
+
+    bookForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (busy) return;
+      clearErrs(bookForm);
+      const ids = checkedSymptoms();
+      const level = triage(ids);
+      if (level === 'emergency') {
+        updateTriage();
+        $<HTMLElement>('[data-nv-emergency] a')?.focus();
+        return;
+      }
+      const petId = fieldVal(bookForm, 'pet');
+      const day = fieldVal(bookForm, 'day');
+      const time = fieldVal(bookForm, 'time');
+      const note = fieldVal(bookForm, 'note').trim();
+      const err: FieldError | null =
+        validateBooking({ petId, pets, day, time, today }) ??
+        (appts.some((a) => a.day === day && a.time === time) ? { field: 'time', code: 'taken' } : null);
+      if (err) {
+        setErr(bookForm, err.field, errText(BE, err.field, err.code));
+        $<HTMLElement>(`[data-nv-f="${err.field}"]`, bookForm)?.focus();
+        return;
+      }
+      busy = true;
+      setBusy(bookSubmit, true, t.book.sending, t.book.submit);
+      window.setTimeout(
+        () => {
+          appts = [...appts, { id: newId(), petId, day, time, symptoms: ids, level, note, createdAt: Date.now() }];
+          saveKey('appts', appts);
+          bookForm.reset();
+          selId = petId;
+          busy = false;
+          setBusy(bookSubmit, false, t.book.sending, t.book.submit);
+          renderBook();
+          toast(t.book.booked);
+        },
+        reduce ? 0 : 700
+      );
+    });
+
+    /* ---------- aggregate render ---------- */
+    const renderAll = () => {
+      renderPetList();
+      renderDetail();
+      renderVax();
+      renderBook();
+    };
+
+    /* ---------- ROUTER ---------- */
+    const views = $$<HTMLElement>('[data-view]');
+    const routes = views.map((v) => v.dataset.view ?? '');
+    const parse = () => {
+      const h = window.location.hash;
+      if (h === '' || h === '#' || h === '#/') return { view: 'home' };
+      if (!h.startsWith('#/')) return null;
+      const path = h.slice(2).split('?')[0];
+      return { view: routes.includes(path) ? path : 'missing' };
+    };
+
+    let current = '';
+    const route = (first: boolean) => {
+      const r = parse();
+      if (!r) return;
+      setMenu(false);
+      const changed = r.view !== current;
+      current = r.view;
+      views.forEach((v) => {
+        v.hidden = v.dataset.view !== r.view;
+      });
+      $$<HTMLElement>('[data-nv-nav]').forEach((a) => {
+        if (a.dataset.nvNav === r.view) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+      if (r.view === 'pets') {
+        renderPetList();
+        renderDetail();
+      }
+      if (r.view === 'vaccines') renderVax();
+      if (r.view === 'book') renderBook();
+      if (!first && changed) {
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        $<HTMLElement>(`[data-view="${r.view}"] [data-nv-title]`)?.focus({ preventScroll: true });
+      }
+    };
+
+    /* ---------- boot ---------- */
+    renderAll();
+    window.addEventListener('hashchange', () => route(false));
+    route(true);
+  }
+</script>
+
+<style is:global>
+/* zero-specificity resets (global so Astro scoping cannot raise their weight) */
+  :where(.nv a) { color: inherit; }
+</style>
+<style is:global>
+  /* ===== NABD VET: every selector sits under .nv / nv- so nothing leaks into other demos ===== */
+  body:has(.nv) { margin: 0; background: #fff6e6; }
+
+  .nv {
+    --ink: #0f5a46;
+    --ink-2: #0b4536;
+    --leaf: #2fa873;
+    --leaf-ink: #1a7550;
+    --sky: #8fd3f4;
+    --sky-2: #d9f1fd;
+    --cream: #fff6e6;
+    --paper: #fffdf7;
+    --sun: #f6b93b;
+    --sun-2: #ffe2a1;
+    --muted: #3e5f55;
+    --line: rgba(15, 90, 70, 0.16);
+    --r: 22px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --display: 'Fredoka', 'Quicksand', 'Helvetica Neue', Arial, sans-serif;
+    --body: 'Quicksand', 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--body);
+    color: var(--ink-2);
+    background: var(--cream);
+    min-height: 100vh;
+    font-size: 17px;
+    line-height: 1.6;
+    font-weight: 500;
+    -webkit-font-smoothing: antialiased;
+  }
+  .nv[lang='ar'] {
+    --display: 'Baloo Bhaijaan 2', 'Fredoka', sans-serif;
+    --body: 'Zain', 'Quicksand', sans-serif;
+    line-height: 1.85;
+    font-weight: 400;
+  }
+  .nv *, .nv *::before, .nv *::after { box-sizing: border-box; }
+  .nv h1, .nv h2, .nv h3 { font-family: var(--display); color: var(--ink); line-height: 1.15; margin: 0; font-weight: 600; }
+  .nv[lang='ar'] h1, .nv[lang='ar'] h2, .nv[lang='ar'] h3 { font-weight: 700; line-height: 1.4; }
+  .nv p { margin: 0; }
+  .nv :focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; border-radius: 10px; }
+  .nv [hidden] { display: none !important; }
+  .nv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .nv-skip { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; background: var(--ink); color: var(--cream); padding: 8px 14px; border-radius: 10px; }
+  .nv-skip:focus { top: 12px; }
+  .nv-wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
+  .nv-main { display: block; }
+  .nv-main:focus { outline: none; }
+  .nv-kicker { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--leaf-ink); margin-bottom: 10px; }
+  .nv[lang='ar'] .nv-kicker { letter-spacing: 0; font-size: 0.95rem; }
+  .nv-h1 { font-size: clamp(2.1rem, 4.4vw, 3.2rem); letter-spacing: -0.01em; margin-top: 28px; }
+  .nv-h2 { font-size: clamp(1.4rem, 2.6vw, 1.85rem); margin-bottom: 14px; }
+  .nv-h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .nv-lede { font-size: 1.12rem; color: var(--muted); max-width: 62ch; margin-top: 14px; }
+  .nv-note { font-size: 0.95rem; color: var(--ink); margin-top: 16px; }
+  .nv-note--box { background: var(--sky-2); border-radius: 14px; padding: 12px 16px; margin-block: 18px; }
+  .nv-muted { color: var(--muted); font-size: 0.95rem; }
+  .nv-empty { color: var(--muted); padding: 18px 0; }
+  .nv-link { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--sun); text-decoration-thickness: 3px; }
+  .nv-sechead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .nv-sechead .nv-h2 { margin: 0; }
+
+  /* buttons */
+  .nv-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 22px; border-radius: 999px; border: 2px solid transparent;
+    font-family: var(--display); font-weight: 600; font-size: 1rem; text-decoration: none;
+    cursor: pointer; transition: transform 0.2s var(--ease), box-shadow 0.25s var(--ease), background 0.2s;
+    line-height: 1.2;
+  }
+  .nv-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(15, 90, 70, 0.55); }
+  .nv-btn:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+  .nv-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .nv-btn--ink { background: var(--ink); color: var(--cream); }
+  .nv-btn--ink:hover:not(:disabled) { background: var(--ink-2); }
+  .nv-btn--sun { background: var(--sun); color: var(--ink-2); }
+  .nv-btn--sun:hover { background: #ffcb5c; }
+  .nv-btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .nv-btn--ghost:hover { background: var(--sky-2); }
+  .nv-btn--small { padding: 8px 14px; font-size: 0.9rem; }
+  .nv-btn--block { width: 100%; }
+  .nv-btn[aria-busy='true']::after {
+    content: ''; width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid currentColor; border-inline-end-color: transparent;
+    animation: nv-spin 0.8s linear infinite;
+  }
+  @keyframes nv-spin { to { transform: rotate(360deg); } }
+
+  /* header */
+  .nv-head { position: sticky; top: 0; z-index: 50; background: rgba(255, 246, 230, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color 0.3s, box-shadow 0.3s; }
+  .nv-head.is-scrolled { border-color: var(--line); box-shadow: 0 8px 24px -20px rgba(15, 90, 70, 0.5); }
+  .nv-head__in { width: min(1180px, 100% - 32px); margin-inline: auto; display: flex; align-items: center; gap: 20px; padding-block: 12px; }
+  .nv-logo { text-decoration: none; }
+  .nv-nav { margin-inline-start: auto; }
+  .nv-nav ul { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .nv-nav a { display: inline-block; padding: 8px 12px; border-radius: 999px; text-decoration: none; font-weight: 600; color: var(--ink-2); transition: background 0.2s, color 0.2s; }
+  .nv-nav a:hover { background: var(--sky-2); }
+  .nv-nav a[aria-current='page'] { background: var(--ink); color: var(--cream); }
+  .nv-head__act { display: flex; align-items: center; gap: 12px; }
+  .nv-head__cta { padding: 10px 18px; }
+  .nv-burger { display: none; width: 46px; height: 46px; border-radius: 14px; border: 2px solid var(--ink); background: transparent; cursor: pointer; align-items: center; justify-content: center; }
+  .nv-burger__lines { position: relative; width: 20px; height: 14px; display: block; }
+  .nv-burger__lines i { position: absolute; left: 0; right: 0; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.3s var(--ease), opacity 0.2s; }
+  .nv-burger__lines i:nth-child(1) { top: 0; }
+  .nv-burger__lines i:nth-child(2) { top: 6px; }
+  .nv-burger__lines i:nth-child(3) { top: 12px; }
+  .nv-burger[aria-expanded='true'] .nv-burger__lines i:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .nv-burger[aria-expanded='true'] .nv-burger__lines i:nth-child(2) { opacity: 0; }
+  .nv-burger[aria-expanded='true'] .nv-burger__lines i:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .nv-menu { border-top: 1px solid var(--line); background: var(--cream); padding: 14px 16px 20px; }
+  .nv-menu ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 4px; }
+  .nv-menu a { display: block; padding: 12px 14px; border-radius: 14px; text-decoration: none; font-weight: 700; color: var(--ink); }
+  .nv-menu a[aria-current='page'] { background: var(--sky-2); }
+
+  /* hero */
+  .nv-hero { position: relative; padding-block: clamp(36px, 6vw, 80px) 28px; overflow: hidden; }
+  .nv-hero__grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+  .nv-hero__title { font-size: clamp(2.6rem, 6vw, 4.5rem); letter-spacing: -0.02em; font-weight: 600; }
+  .nv-hero__l { display: block; animation: nv-rise 0.9s var(--ease) both; }
+  .nv-hero__l--em { color: var(--leaf-ink); animation-delay: 0.12s; }
+  .nv[lang='ar'] .nv-hero__title { font-size: clamp(2.4rem, 5.6vw, 4.1rem); letter-spacing: 0; line-height: 1.5; }
+  .nv-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .nv-hero__art { border-radius: 36px; overflow: hidden; box-shadow: 0 30px 60px -36px rgba(15, 90, 70, 0.6); transform: rotate(-1.5deg); transition: transform 0.6s var(--ease); }
+  .nv-hero__art:hover { transform: rotate(0deg) scale(1.01); }
+  .nv-hero__art svg { width: 100%; height: auto; }
+  /* real photos (src/demos/nabd-vet/photos.json); the SVG art stays as fallback */
+  .nv-hero__art--photo { position: relative; aspect-ratio: 640 / 520; }
+  .nv-hero__art--photo .dp { position: absolute; inset: 0; }
+  .ph-team { position: relative; overflow: hidden; isolation: isolate; border-radius: 50%; }
+  .ph-team .dp { position: absolute; inset: 0; border-radius: 50%; }
+  .ph-team img { filter: grayscale(1) contrast(1.06) brightness(1.04); }
+  .ph-team::after { content: ''; position: absolute; inset: 0; background: #0f5a46; mix-blend-mode: soft-light; opacity: 0.5; pointer-events: none; border-radius: 50%; }
+  .nv-pet__photo { position: relative; display: block; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
+  .nv-pet__photo .dp { position: absolute; inset: 0; border-radius: 50%; }
+  @keyframes nv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+  /* emergency strip */
+  .nv-emergency-strip { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; background: var(--ink); color: var(--cream); border-radius: var(--r); padding: 22px 26px; margin-bottom: 40px; }
+  .nv-emergency-strip h2 { color: var(--cream); font-size: 1.4rem; margin-bottom: 4px; }
+  .nv-emergency-strip p { color: #d7efe5; max-width: 60ch; }
+
+  /* stats + cards */
+  .nv-statsband { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .nv-stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; text-align: center; transition: transform 0.3s var(--ease); }
+  .nv-stat:hover { transform: translateY(-4px); }
+  .nv-stat b { display: block; font-family: var(--display); font-size: clamp(1.8rem, 3.4vw, 2.4rem); color: var(--leaf-ink); line-height: 1.1; }
+  .nv-stat span { color: var(--muted); font-size: 0.95rem; }
+  .nv-section { padding-block: clamp(40px, 6vw, 68px); }
+  .nv-grid { display: grid; gap: 18px; }
+  .nv-grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .nv-grid--4 { grid-template-columns: repeat(4, 1fr); }
+  .nv-card, .nv-vet, .nv-panel {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 22px;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .nv-card:hover, .nv-vet:hover { transform: translateY(-4px); box-shadow: 0 18px 34px -26px rgba(15, 90, 70, 0.6); }
+  .nv-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+  .nv-card p { color: var(--muted); font-size: 0.98rem; }
+  .nv-card__meta { display: inline-block; margin-top: 14px; padding: 4px 12px; border-radius: 999px; background: var(--sun-2); color: var(--ink-2); font-weight: 700; font-size: 0.88rem; }
+  .nv-vet { text-align: center; }
+  .nv-vet__art { display: inline-grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--sky-2); color: var(--ink); margin-bottom: 12px; }
+  .nv-vet h3 { font-size: 1.15rem; }
+  .nv-vet__role { color: var(--leaf-ink); font-weight: 700; margin-top: 4px; }
+  .nv-card--vet { text-align: start; }
+  .nv-card--vet .nv-vet__art { margin-bottom: 14px; }
+
+  /* how */
+  .nv-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: none; }
+  .nv-how__item { position: relative; padding: 28px 22px 22px; border-radius: var(--r); background: linear-gradient(160deg, var(--sky-2), var(--paper) 70%); border: 1px solid var(--line); }
+  .nv-how__n { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--sun); color: var(--ink-2); font-family: var(--display); font-weight: 700; margin-bottom: 14px; }
+  .nv-how__item h3 { font-size: 1.2rem; margin-bottom: 6px; }
+  .nv-how__item p { color: var(--muted); }
+
+  /* quote */
+  .nv-quote { padding-block: 40px 72px; }
+  .nv-quote blockquote { margin: 0; background: var(--ink); color: var(--cream); border-radius: 32px; padding: clamp(28px, 5vw, 52px); }
+  .nv-quote p { font-family: var(--display); font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.35; font-weight: 500; }
+  .nv-quote footer { margin-top: 16px; color: var(--sun); font-weight: 700; }
+
+  /* panels, forms */
+  .nv-split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 28px; align-items: start; }
+  .nv-split--wide { grid-template-columns: 1.2fr 0.8fr; margin-top: 18px; }
+  .nv-form { display: grid; gap: 16px; }
+  .nv-form--inline { gap: 12px; }
+  .nv-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .nv-field { display: grid; gap: 6px; }
+  .nv-field label { font-weight: 700; color: var(--ink); font-size: 0.95rem; }
+  .nv-field input, .nv-field select, .nv-field textarea {
+    font: inherit; font-weight: 600; color: var(--ink-2); background: #fff; border: 2px solid var(--line); border-radius: 14px;
+    padding: 11px 14px; width: 100%; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .nv-field input:focus, .nv-field select:focus, .nv-field textarea:focus { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(47, 168, 115, 0.18); }
+  .nv-field input[aria-invalid='true'], .nv-field select[aria-invalid='true'] { border-color: #c2410c; }
+  .nv-field textarea { resize: vertical; }
+  .nv-field--pick { max-width: 360px; }
+  .nv-err { color: #b42318; font-size: 0.9rem; font-weight: 700; }
+  .nv-fieldset { border: 2px dashed var(--line); border-radius: 18px; padding: 16px; margin: 0; }
+  .nv-fieldset legend { font-family: var(--display); font-weight: 600; color: var(--ink); padding: 0 6px; font-size: 1.1rem; }
+  .nv-syms { display: grid; gap: 8px; margin-top: 10px; }
+  .nv-sym { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line); cursor: pointer; transition: background 0.2s; }
+  .nv-sym:hover { background: var(--sky-2); }
+  .nv-sym input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--ink); flex: none; }
+  .nv-sym--emergency { border-color: rgba(180, 35, 24, 0.35); }
+  .nv-sym--urgent { border-color: rgba(246, 185, 59, 0.9); }
+  .nv-triage { background: var(--sky-2); border-radius: 18px; padding: 16px 18px; }
+  .nv-triage p { font-weight: 700; color: var(--ink-2); }
+  .nv-triage p[data-level='emergency'] { color: #b42318; }
+  .nv-triage p[data-level='urgent'] { color: #8a5a00; }
+  .nv-banner { border-radius: 18px; padding: 18px 20px; display: grid; gap: 8px; justify-items: start; }
+  .nv-banner strong { font-family: var(--display); font-size: 1.2rem; }
+  .nv-banner--emergency { background: #b42318; color: #fff; }
+  .nv-banner--emergency p { color: #ffe4e0; }
+  .nv-banner--emergency .nv-btn--sun { background: #fff; color: #b42318; }
+  .nv-banner--urgent { background: var(--sun-2); color: var(--ink-2); }
+
+  /* pets */
+  .nv-pets, .nv-appts, .nv-log, .nv-doses { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .nv-pet { display: flex; gap: 16px; align-items: center; padding: 14px; border-radius: 18px; border: 2px solid transparent; background: #fff; transition: border-color 0.2s, transform 0.25s var(--ease); }
+  .nv-pet:hover { transform: translateX(3px); }
+  .nv[dir='rtl'] .nv-pet:hover { transform: translateX(-3px); }
+  .nv-pet.is-selected { border-color: var(--leaf); }
+  .nv-pet__art { display: block; flex: none; }
+  .nv-pet__art svg { display: block; border-radius: 18px; }
+  .nv-pet__art .nv-pet__photo { border-radius: 50%; }
+  .nv-pet__body { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .nv-pet__name { font-size: 1.15rem; }
+  .nv-pet__kg { font-weight: 700; color: var(--leaf-ink); }
+  .nv-pet__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .nv-detail { margin-top: 24px; }
+  .nv-detail__head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .nv-detail__head > div { flex: 1; min-width: 180px; }
+  .nv-detail__art { display: block; }
+  .nv-stats2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+  .nv-stat2 { background: var(--sky-2); border-radius: 16px; padding: 14px 16px; display: grid; gap: 2px; }
+  .nv-stat2 span { color: var(--muted); font-size: 0.9rem; }
+  .nv-stat2 b { font-family: var(--display); font-size: 1.4rem; color: var(--ink); }
+  .nv-chart { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 10px; }
+  .nv-chart[hidden] { display: none; }
+  .nv-chart__svg { width: 100%; height: auto; display: block; }
+  .nv-chart__axis { stroke: var(--line); stroke-width: 2; }
+  .nv-chart__line { stroke: var(--leaf); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .nv-chart__dot { fill: var(--ink); stroke: #fff; stroke-width: 2; transition: r 0.2s; }
+  .nv-chart__dot:hover { r: 7; }
+  .nv-chart__lbl { font-family: var(--body); font-size: 12px; font-weight: 700; fill: var(--muted); }
+  .nv-log li { padding: 10px 12px; background: #fff; border-radius: 12px; border: 1px solid var(--line); }
+  .nv-detail-empty { margin-top: 20px; }
+
+  /* vaccines */
+  .nv-vax-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-top: 26px; }
+  .nv-summary { font-family: var(--display); font-weight: 600; color: var(--ink); font-size: 1.05rem; background: var(--sun-2); padding: 8px 16px; border-radius: 999px; }
+  .nv-doses { margin-top: 18px; }
+  .nv-dose { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; border-inline-start: 6px solid var(--leaf); transition: transform 0.25s var(--ease); }
+  .nv-dose:hover { transform: translateX(3px); }
+  .nv[dir='rtl'] .nv-dose:hover { transform: translateX(-3px); }
+  .nv-dose.is-overdue { border-inline-start-color: #b42318; }
+  .nv-dose.is-due { border-inline-start-color: var(--sun); }
+  .nv-dose.is-done { border-inline-start-color: var(--leaf); opacity: 0.85; }
+  .nv-dose__info { display: grid; gap: 4px; }
+  .nv-dose__name { font-size: 1.1rem; }
+  .nv-badge { display: inline-block; justify-self: start; padding: 3px 12px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; }
+  .nv-badge--overdue { background: #fde3df; color: #8a1d14; }
+  .nv-badge--due { background: var(--sun-2); color: #6b4300; }
+  .nv-badge--done { background: #d4f1e2; color: var(--ink-2); }
+  .nv-disclaimer { margin-top: 22px; font-size: 0.9rem; }
+
+  /* appointments */
+  .nv-appt { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .nv-appt__name { font-size: 1.05rem; }
+
+  /* team */
+  .nv-team { margin-top: 28px; }
+  .nv-hours { margin-top: 28px; display: grid; gap: 10px; justify-items: start; }
+
+  /* footer */
+  .nv-foot { background: var(--ink); color: #d7efe5; padding-block: 56px 0; margin-top: 40px; }
+  .nv-foot__grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.8fr; gap: 28px; }
+  .nv-foot__tag { margin-top: 14px; color: #bfe3d4; max-width: 34ch; }
+  .nv-foot__h { font-family: var(--display); font-size: 1.1rem; color: var(--sun); margin-bottom: 12px; }
+  .nv-foot__addr { display: grid; gap: 4px; font-style: normal; color: #d7efe5; }
+  .nv-foot__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .nv-foot__links a { text-decoration: none; color: #d7efe5; }
+  .nv-foot__links a:hover { color: var(--sun); }
+  .nv-foot__bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid rgba(255, 246, 230, 0.16); margin-top: 40px; padding-block: 18px; font-size: 0.9rem; color: #9fd3bf; }
+  .nv-foot__bar a { color: var(--sun); text-decoration: none; font-weight: 700; }
+
+  /* 404 + toast */
+  .nv-missing__card { padding-block: 90px; text-align: start; }
+  .nv-toast { position: fixed; inset-block-end: 24px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 90; background: var(--ink); color: var(--cream); padding: 12px 20px; border-radius: 999px; box-shadow: 0 16px 30px -16px rgba(15, 90, 70, 0.8); font-weight: 700; animation: nv-rise 0.3s var(--ease) both; max-width: calc(100% - 32px); }
+  .nv[dir='rtl'] .nv-toast { transform: translateX(50%); }
+
+  /* responsive */
+  @media (max-width: 1040px) {
+    .nv-nav, .nv-head__cta { display: none; }
+    .nv-burger { display: inline-flex; }
+    /* nav (which held the auto margin) is hidden here: the logo pushes the controls to the far edge */
+    .nv-head__in > .nv-logo { margin-inline-end: auto; }
+    .nv-grid--4 { grid-template-columns: repeat(2, 1fr); }
+    .nv-foot__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 860px) {
+    .nv-hero__grid, .nv-split, .nv-split--wide { grid-template-columns: 1fr; }
+    .nv-grid--3, .nv-how { grid-template-columns: 1fr; }
+    .nv-statsband { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .nv { font-size: 16px; }
+    .nv-grid--4 { grid-template-columns: 1fr; }
+    .nv-row2, .nv-stats2 { grid-template-columns: 1fr; }
+    .nv-foot__grid { grid-template-columns: 1fr; }
+    .nv-emergency-strip { padding: 18px; }
+    .nv-actions .nv-btn { flex: 1 1 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nv *, .nv *::before, .nv *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  }
+</style>
