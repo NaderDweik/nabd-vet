@@ -4,6 +4,8 @@ import Logo from './Logo.astro';
 import Art from './Art.astro';
 import Photo from '../Photo.astro';
 import { photosFor } from '../photo';
+import ToxicFood from '../features/toxic-food/ToxicFood.astro';
+import { strings as foodStrings } from '../features/toxic-food/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -13,6 +15,8 @@ const EMERGENCY_TEL = 'tel:+962795550199';
 const ph = photosFor('nabd-vet');
 const VET_SLOTS = ['vet-rania', 'vet-omar', 'vet-samar'];
 const CLINIC_TEL = 'tel:+96265550142';
+// Feature links that only the footer shows (the header nav is full).
+const toolLinks = [{ href: '#/food', label: foodStrings[lang].footer }];
 ---
 
 <div class="nv" data-nv data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -160,6 +164,7 @@ const CLINIC_TEL = 'tel:+96265550142';
         <p class="nv-kicker">{t.pets.kicker}</p>
         <h1 class="nv-h1" id="nv-h-pets" tabindex="-1" data-nv-title>{t.pets.title}</h1>
         <p class="nv-lede">{t.pets.lede}</p>
+        <p class="nv-food__link"><a class="nv-link" href="#/food">{foodStrings[lang].link}</a></p>
 
         <div class="nv-split">
           <div class="nv-panel">
@@ -378,6 +383,8 @@ const CLINIC_TEL = 'tel:+96265550142';
       </div>
     </section>
 
+    <ToxicFood lang={lang} />
+
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
       <div class="nv-wrap nv-missing__card">
@@ -425,6 +432,7 @@ const CLINIC_TEL = 'tel:+96265550142';
         <h2 class="nv-foot__h">{t.footer.navTitle}</h2>
         <ul class="nv-foot__links">
           {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          {toolLinks.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         </ul>
       </div>
     </div>
