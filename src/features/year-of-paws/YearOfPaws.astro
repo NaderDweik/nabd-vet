@@ -1,0 +1,285 @@
+---
+// Year of paws: log walks on this page, read them with saved weights and visits, and download a recap card as a PNG.
+// The card is drawn on a canvas (card.ts). With no data for the year, it shows labelled sample numbers. Rules live in logic.ts.
+import { en, ar } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="nv-view nv-yr" data-view="year" aria-labelledby="nv-h-yr" hidden>
+  <div class="nv-wrap" data-nv-yr data-lang={lang}>
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-yr" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+    <p class="nv-note nv-note--box">{s.privacy}</p>
+
+    <p class="nv-panel nv-yr__nopets" data-nv-yr-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <div class="nv-yr__years" role="group" aria-label={s.yearLabel} data-nv-yr-years></div>
+
+    <div class="nv-yr__grid">
+      <div class="nv-panel nv-yr__log">
+        <h2 class="nv-h3">{s.logTitle}</h2>
+        <form data-nv-yr-form novalidate>
+          <div class="nv-field">
+            <label for="nv-yr-pet">{s.pet}</label>
+            <select id="nv-yr-pet" data-nv-yr-pet aria-describedby="nv-yr-e-pet"></select>
+            <p class="nv-err" id="nv-yr-e-pet" data-nv-yr-err="pet" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-yr-day">{s.day}</label>
+            <input id="nv-yr-day" type="date" data-nv-yr-day aria-describedby="nv-yr-e-day" />
+            <p class="nv-err" id="nv-yr-e-day" data-nv-yr-err="day" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-yr-min">{s.minutes}</label>
+            <input id="nv-yr-min" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="nv-yr-minhint nv-yr-e-minutes" data-nv-yr-min />
+            <p class="nv-muted" id="nv-yr-minhint">{s.minutesHint}</p>
+            <p class="nv-err" id="nv-yr-e-minutes" data-nv-yr-err="minutes" hidden></p>
+          </div>
+          <button class="nv-btn nv-btn--ink" type="submit" data-nv-yr-save>{s.save}</button>
+        </form>
+        <h3 class="nv-h3 nv-yr__listtitle">{s.walksTitle}</h3>
+        <ul class="nv-yr__walks" data-nv-yr-list></ul>
+        <p class="nv-muted" data-nv-yr-nowalks hidden>{s.noWalks}</p>
+      </div>
+
+      <div class="nv-panel nv-yr__card">
+        <h2 class="nv-h3" data-nv-yr-statstitle></h2>
+        <p class="nv-yr__banner nv-banner" data-nv-yr-sample hidden>{s.sampleBanner}</p>
+        <dl class="nv-yr__stats">
+          <div><dt>{s.stat.walks}</dt><dd data-nv-yr-s="walks"></dd></div>
+          <div><dt>{s.stat.minutes}</dt><dd data-nv-yr-s="minutes"></dd></div>
+          <div><dt>{s.stat.weighed}</dt><dd data-nv-yr-s="weighed"></dd></div>
+          <div><dt>{s.stat.visits}</dt><dd data-nv-yr-s="visits"></dd></div>
+        </dl>
+        <h3 class="nv-h3">{s.cardTitle}</h3>
+        <canvas class="nv-yr__canvas" width="800" height="1000" role="img" data-nv-yr-canvas aria-label={s.cardTitle}></canvas>
+        <p class="nv-muted">{s.cardNote}</p>
+        <button class="nv-btn nv-btn--ghost" type="button" data-nv-yr-download>{s.download}</button>
+        <p class="nv-err" data-nv-yr-dlerr hidden>{s.downloadFail}</p>
+      </div>
+    </div>
+    <p class="nv-sr" aria-live="polite" data-nv-yr-msg></p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { drawCard, type CardInput } from './card';
+  import { parseMinutes, cleanWalks, summarizeYear, walkErrors, yearsOffered, SAMPLE_SUMMARY, type Walk, type YearSummary } from './logic';
+  import { cleanAppts, cleanPets, cleanWeights, localToday, loadKey, newId, saveKey, type Pet } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-yr]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const isAr = root.dataset.lang === 'ar';
+    const s = isAr ? ar : en;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const petSel = q<HTMLSelectElement>('[data-nv-yr-pet]')!;
+    const dayIn = q<HTMLInputElement>('[data-nv-yr-day]')!;
+    const minIn = q<HTMLInputElement>('[data-nv-yr-min]')!;
+    const list = q<HTMLElement>('[data-nv-yr-list]')!;
+    const canvas = q<HTMLCanvasElement>('[data-nv-yr-canvas]')!;
+    const msg = q<HTMLElement>('[data-nv-yr-msg]')!;
+    const setErr = (field: string, text: string) => {
+      const el = q<HTMLElement>(`[data-nv-yr-err="${field}"]`);
+      if (el) { el.textContent = text; el.hidden = text === ''; }
+    };
+    const setText = (sel: string, text: string) => { const el = q(sel); if (el) el.textContent = text; };
+
+    let pets: Pet[] = [];
+    let walks: Walk[] = [];
+    let year = '';
+    let drawId = 0;
+
+    const yearsEl = q<HTMLElement>('[data-nv-yr-years]')!;
+
+    const summary = (): YearSummary => summarizeYear({
+      year,
+      today: localToday(),
+      pets,
+      walks,
+      weights: cleanWeights(loadKey('weights', [])),
+      appts: cleanAppts(loadKey('appts', [])),
+    });
+
+    const renderYears = () => {
+      const offered = yearsOffered(localToday());
+      yearsEl.replaceChildren();
+      offered.forEach((y) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `nv-btn ${y === year ? 'nv-btn--ink' : 'nv-btn--ghost'} nv-btn--small`;
+        b.textContent = y;
+        b.dataset.nvYrYear = y;
+        b.setAttribute('aria-pressed', String(y === year));
+        b.addEventListener('click', () => { year = y; renderAll(); });
+        yearsEl.append(b);
+      });
+    };
+
+    const renderList = () => {
+      const mine = walks
+        .filter((w) => w.day.startsWith(year))
+        .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.createdAt - a.createdAt));
+      list.replaceChildren();
+      for (const w of mine) {
+        const li = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = `${pets.find((p) => p.id === w.petId)?.name ?? '-'} · ${w.day} · ${w.minutes} ${isAr ? 'دقيقة' : 'min'}`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'nv-btn nv-btn--ghost nv-btn--small';
+        del.textContent = s.remove;
+        del.addEventListener('click', () => {
+          walks = walks.filter((x) => x.id !== w.id);
+          saveKey('walks', walks);
+          msg.textContent = s.removed;
+          renderAll();
+        });
+        li.append(label, del);
+        list.append(li);
+      }
+      q<HTMLElement>('[data-nv-yr-nowalks]')!.hidden = mine.length > 0;
+    };
+
+    const renderStats = (sum: YearSummary) => {
+      setText('[data-nv-yr-statstitle]', sum.hasData ? s.statsTitle(year) : s.sampleTitle(year));
+      q<HTMLElement>('[data-nv-yr-sample]')!.hidden = sum.hasData;
+      const shown = sum.hasData ? sum : SAMPLE_SUMMARY;
+      setText('[data-nv-yr-s="walks"]', String(shown.walks));
+      setText('[data-nv-yr-s="minutes"]', String(shown.walkMinutes));
+      setText('[data-nv-yr-s="weighed"]', String(shown.weighed));
+      setText('[data-nv-yr-s="visits"]', String(shown.visits));
+    };
+
+    /** The card: real numbers when the year has data, labelled sample numbers when it does not. */
+    const drawNow = async (sum: YearSummary) => {
+      const id = ++drawId;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) { q<HTMLElement>('[data-nv-yr-dlerr]')!.hidden = false; return; }
+      const head = isAr ? 'Baloo Bhaijaan 2' : 'Fredoka';
+      const body = isAr ? 'Zain' : 'Quicksand';
+      try {
+        await document.fonts.ready;
+        await Promise.allSettled([document.fonts.load(`700 60px "${head}"`), document.fonts.load(`600 24px "${body}"`)]);
+      } catch { /* the fallback font still draws */ }
+      if (id !== drawId) return;
+      const shown = sum.hasData ? sum : SAMPLE_SUMMARY;
+      const named = (petId: string) => (sum.hasData ? pets.find((p) => p.id === petId)?.name ?? '-' : s.example);
+      const input: CardInput = {
+        year,
+        isAr,
+        head,
+        body,
+        sample: !sum.hasData,
+        walks: shown.walks,
+        walkMinutes: shown.walkMinutes,
+        weighed: shown.weighed,
+        visits: shown.visits,
+        changes: shown.changes.map((c) => ({ name: named(c.petId), from: c.from, to: c.to })),
+        names: sum.hasData ? sum.petIds.map(named) : [s.example],
+        copy: s.card,
+      };
+      canvas.setAttribute('aria-label', `${s.cardTitle} ${year}: ${shown.walks} / ${shown.walkMinutes} / ${shown.weighed} / ${shown.visits}`);
+      drawCard(ctx, input);
+    };
+
+    const renderAll = () => {
+      renderYears();
+      renderList();
+      const sum = summary();
+      renderStats(sum);
+      void drawNow(sum);
+    };
+
+    const fillForm = () => {
+      const today = localToday();
+      const prev = String(Number(today.slice(0, 4)) - 1);
+      dayIn.min = `${prev}-01-01`;
+      dayIn.max = today;
+      if (!dayIn.value || dayIn.value > today) dayIn.value = today;
+      const keep = petSel.value;
+      petSel.replaceChildren();
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : (pets[0]?.id ?? '');
+      q<HTMLElement>('[data-nv-yr-nopets]')!.hidden = pets.length > 0;
+      q<HTMLFormElement>('[data-nv-yr-form]')!.hidden = pets.length === 0;
+    };
+
+    q<HTMLFormElement>('[data-nv-yr-form]')!.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      ['pet', 'day', 'minutes'].forEach((f) => setErr(f, ''));
+      const today = localToday();
+      const errs = walkErrors({ pets, petId: petSel.value, day: dayIn.value, minutes: minIn.value, today });
+      if (errs.length) {
+        errs.forEach((err) => setErr(err.field, (s.errors as Record<string, Record<string, string>>)[err.field][err.code]));
+        msg.textContent = errs.map((err) => (s.errors as Record<string, Record<string, string>>)[err.field][err.code]).join(' ');
+        q<HTMLElement>({ pet: '#nv-yr-pet', day: '#nv-yr-day', minutes: '#nv-yr-min' }[errs[0].field])?.focus();
+        return;
+      }
+      walks = [...walks, { id: newId(), petId: petSel.value, day: dayIn.value, minutes: parseMinutes(minIn.value)!, createdAt: Date.now() }];
+      saveKey('walks', walks);
+      year = dayIn.value.slice(0, 4);
+      minIn.value = '';
+      msg.textContent = s.saved;
+      renderAll();
+    });
+
+    q<HTMLButtonElement>('[data-nv-yr-download]')?.addEventListener('click', () => {
+      q<HTMLElement>('[data-nv-yr-dlerr]')!.hidden = true;
+      canvas.toBlob((blob) => {
+        if (!blob) { q<HTMLElement>('[data-nv-yr-dlerr]')!.hidden = false; return; }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `year-of-paws-${year}.png`;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    });
+
+    const reload = () => {
+      pets = cleanPets(loadKey('pets', []));
+      walks = cleanWalks(loadKey('walks', []));
+      if (!year) year = localToday().slice(0, 4);
+      fillForm();
+      renderAll();
+    };
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/year') reload();
+    });
+    reload();
+  }
+</script>
+
+<style is:global>
+  .nv-yr [hidden] { display: none !important; }
+  .nv-yr__nopets { margin-top: 18px; }
+  .nv-yr__years { display: flex; gap: 10px; flex-wrap: wrap; margin: 22px 0 0; }
+  .nv-yr__grid { display: grid; gap: 24px; margin-top: 18px; align-items: start; }
+  .nv-yr__log form { display: grid; gap: 14px; margin-bottom: 8px; }
+  .nv-yr__log form .nv-btn { justify-self: start; }
+  .nv-yr__listtitle { margin-top: 22px; }
+  .nv-yr__walks { list-style: none; margin: 0; padding: 0; }
+  .nv-yr__walks li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .nv-yr__walks button { min-height: 44px; }
+  .nv-yr__banner { margin: 0 0 16px; }
+  .nv-yr__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
+  .nv-yr__stats div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .nv-yr__stats dt { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .nv-yr__stats dd { margin: 0; font-size: 26px; font-weight: 700; }
+  .nv-yr__canvas { display: block; width: 100%; max-width: 360px; height: auto; margin: 6px 0 14px; border-radius: 14px; border: 1px solid var(--line); }
+  .nv-yr__card .nv-btn { justify-self: start; }
+  @media (min-width: 900px) {
+    .nv-yr__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+</style>

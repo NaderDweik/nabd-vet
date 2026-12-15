@@ -7,4 +7,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/privacy', en: 'Your data', ar: 'بياناتك' },
   { hash: '#/passport', en: 'Pet passport', ar: 'جواز الحيوان' },
   { hash: '#/sitter', en: 'Sitter sheet', ar: 'ورقة المربّي' },
+  { hash: '#/year', en: 'Year of paws', ar: 'عام مع حيواناتي' },
 ];
