@@ -24,6 +24,7 @@ export const meta: DemoMeta = {
       'Symptom checklist with urgent-case alerts',
       'Online booking that only offers free time slots',
       'Weight history charted over time',
+      'Food search: can my pet eat this, by species, with amounts',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -31,12 +32,13 @@ export const meta: DemoMeta = {
       'قائمة أعراض مع تنبيه للحالات العاجلة',
       'حجز أونلاين يعرض المواعيد المتاحة فقط',
       'مخطط تاريخ الوزن عبر الزمن',
+      'بحث في الأطعمة: هل يأكل حيواني هذا؟ حسب النوع مع الكميات',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },
