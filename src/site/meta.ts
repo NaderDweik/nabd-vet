@@ -25,6 +25,7 @@ export const meta: DemoMeta = {
       'Online booking that only offers free time slots',
       'Weight history charted over time',
       'Food search: can my pet eat this, by species, with amounts',
+      'Feeding calculator: grams of food a day from weight, age and activity',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -33,12 +34,13 @@ export const meta: DemoMeta = {
       'حجز أونلاين يعرض المواعيد المتاحة فقط',
       'مخطط تاريخ الوزن عبر الزمن',
       'بحث في الأطعمة: هل يأكل حيواني هذا؟ حسب النوع مع الكميات',
+      'حاسبة التغذية: غرامات الطعام اليومية من الوزن والعمر والنشاط',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },
