@@ -2,6 +2,8 @@
 
 Calm, careful care for dogs, cats, rabbits and birds in Abdoun.
 
+**Live demo:** [English](https://naderdweik.github.io/nabd-vet/) · [العربية](https://naderdweik.github.io/nabd-vet/ar/)
+
 > **Concept project.** Nabd Veterinary Clinic is a fictional business, not a real client. This site was designed and built as a portfolio piece by Nibnee.
 
 ![Nabd Veterinary Clinic, English version](screenshots/en.webp)
