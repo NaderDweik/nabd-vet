@@ -48,6 +48,7 @@ export const meta: DemoMeta = {
       'Day board for the team with one-press check-in',
       'A waiting list that books the next person when a place opens',
       'Reminders for the team to send, written in each guest\'s language',
+      'Guest cards for the team with history and notes',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -79,6 +80,7 @@ export const meta: DemoMeta = {
       'لوحة يومية للفريق مع تسجيل الوصول بضغطة',
       'قائمة انتظار تحجز للشخص التالي فور توفر مكان',
       'رسائل تذكير جاهزة للإرسال بلغة كل ضيف',
+      'بطاقات الضيوف للفريق مع السجل والملاحظات',
     ],
   },
   views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'passport', 'sitter', 'year', 'comfort', 'offline', 'privacy', 'sessions', 'manage', 'desk'],
