@@ -10,6 +10,8 @@ import FeedingCalculator from '../features/feeding-calculator/FeedingCalculator.
 import { strings as feedStrings } from '../features/feeding-calculator/strings';
 import PetYears from '../features/pet-years/PetYears.astro';
 import NightToggle from '../features/night-theme/NightToggle.astro';
+import MedicationTracker from '../features/medication-tracker/MedicationTracker.astro';
+import { strings as medStrings } from '../features/medication-tracker/strings';
 import { strings as ageStrings } from '../features/pet-years/strings';
 
 interface Props { lang: 'en' | 'ar'; }
@@ -25,6 +27,7 @@ const toolLinks = [
   { href: '#/food', label: foodStrings[lang].footer },
   { href: '#/feeding', label: feedStrings[lang].footer },
   { href: '#/age', label: ageStrings[lang].footer },
+  { href: '#/medication', label: medStrings[lang].footer },
 ];
 ---
 
@@ -177,6 +180,7 @@ const toolLinks = [
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/food">{foodStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/feeding">{feedStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/age">{ageStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/medication">{medStrings[lang].link}</a>
         </div>
 
         <div class="nv-split">
@@ -399,6 +403,7 @@ const toolLinks = [
     <ToxicFood lang={lang} />
     <FeedingCalculator lang={lang} />
     <PetYears lang={lang} />
+    <MedicationTracker lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>

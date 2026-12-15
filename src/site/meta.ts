@@ -28,6 +28,7 @@ export const meta: DemoMeta = {
       'Feeding calculator: grams of food a day from weight, age and activity',
       'Pet age in human years, with the life stage and what helps',
       'Night mode that follows the device and remembers your choice',
+      'Medication tracker: doses by time, ticked off, with missed doses',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -39,12 +40,13 @@ export const meta: DemoMeta = {
       'حاسبة التغذية: غرامات الطعام اليومية من الوزن والعمر والنشاط',
       'عمر الحيوان بالسنوات البشرية مع المرحلة العمرية وما يساعده',
       'وضع ليلي يتبع جهازك ويحفظ اختيارك',
+      'متتبّع الأدوية: جرعات حسب الوقت، تعليم وجرعات فائتة',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },
