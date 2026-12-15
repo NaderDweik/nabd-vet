@@ -1,4 +1,6 @@
 ---
+import SiteTools from '../features/site-tools/SiteTools.astro';
+import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
 import { content, SPECIES, symptoms, type Species } from './content';
 import Logo from './Logo.astro';
 import Art from './Art.astro';
@@ -436,6 +438,7 @@ const toolLinks = [
     <BreedGuide lang={lang} />
 
     <!-- ================= 404 ================= -->
+    <ComfortSettings lang={lang} />
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
       <div class="nv-wrap nv-missing__card">
         <p class="nv-kicker">{t.missing.kicker}</p>
@@ -491,6 +494,7 @@ const toolLinks = [
       <NightToggle lang={lang} />
       <a href="#nv-main">{t.footer.top}</a>
     </div>
+    <SiteTools lang={lang} />
   </footer>
 
   <div class="nv-toast" data-nv-toast role="status" hidden></div>
