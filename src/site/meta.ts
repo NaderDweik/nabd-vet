@@ -26,6 +26,7 @@ export const meta: DemoMeta = {
       'Weight history charted over time',
       'Food search: can my pet eat this, by species, with amounts',
       'Feeding calculator: grams of food a day from weight, age and activity',
+      'Pet age in human years, with the life stage and what helps',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -35,12 +36,13 @@ export const meta: DemoMeta = {
       'مخطط تاريخ الوزن عبر الزمن',
       'بحث في الأطعمة: هل يأكل حيواني هذا؟ حسب النوع مع الكميات',
       'حاسبة التغذية: غرامات الطعام اليومية من الوزن والعمر والنشاط',
+      'عمر الحيوان بالسنوات البشرية مع المرحلة العمرية وما يساعده',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },

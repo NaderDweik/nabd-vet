@@ -8,6 +8,8 @@ import ToxicFood from '../features/toxic-food/ToxicFood.astro';
 import { strings as foodStrings } from '../features/toxic-food/strings';
 import FeedingCalculator from '../features/feeding-calculator/FeedingCalculator.astro';
 import { strings as feedStrings } from '../features/feeding-calculator/strings';
+import PetYears from '../features/pet-years/PetYears.astro';
+import { strings as ageStrings } from '../features/pet-years/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -21,6 +23,7 @@ const CLINIC_TEL = 'tel:+96265550142';
 const toolLinks = [
   { href: '#/food', label: foodStrings[lang].footer },
   { href: '#/feeding', label: feedStrings[lang].footer },
+  { href: '#/age', label: ageStrings[lang].footer },
 ];
 ---
 
@@ -169,8 +172,11 @@ const toolLinks = [
         <p class="nv-kicker">{t.pets.kicker}</p>
         <h1 class="nv-h1" id="nv-h-pets" tabindex="-1" data-nv-title>{t.pets.title}</h1>
         <p class="nv-lede">{t.pets.lede}</p>
-        <p class="nv-food__link"><a class="nv-link" href="#/food">{foodStrings[lang].link}</a></p>
-        <p class="nv-food__link"><a class="nv-link" href="#/feeding">{feedStrings[lang].link}</a></p>
+        <div class="nv-food__links">
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/food">{foodStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/feeding">{feedStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/age">{ageStrings[lang].link}</a>
+        </div>
 
         <div class="nv-split">
           <div class="nv-panel">
@@ -391,6 +397,7 @@ const toolLinks = [
 
     <ToxicFood lang={lang} />
     <FeedingCalculator lang={lang} />
+    <PetYears lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
