@@ -1,0 +1,188 @@
+---
+// Feeding calculator: a form, a result panel and the rules live in logic.ts.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const ACTIVITY = ['low', 'normal', 'high'] as const;
+---
+
+<section class="nv-view nv-feed" data-view="feeding" data-nv-feed aria-labelledby="nv-h-feed" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-feed" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <div class="nv-feed__grid">
+      <form class="nv-form nv-feed__form" data-nv-feed-form novalidate>
+        <fieldset class="nv-food__species">
+          <legend>{s.species}</legend>
+          <div class="nv-food__chips">
+            <label class="nv-food__chip">
+              <input type="radio" name="nv-feed-sp" value="dog" checked data-nv-feed-sp />
+              <span>{s.sp.dog}</span>
+            </label>
+            <label class="nv-food__chip">
+              <input type="radio" name="nv-feed-sp" value="cat" data-nv-feed-sp />
+              <span>{s.sp.cat}</span>
+            </label>
+          </div>
+          <p class="nv-err" data-nv-feed-err="species" hidden></p>
+        </fieldset>
+
+        <div class="nv-feed__row">
+          <div class="nv-field">
+            <label for="nv-feed-kg">{s.kg}</label>
+            <input id="nv-feed-kg" type="number" inputmode="decimal" step="0.1" min="0.5" max="90" value="20" data-nv-feed-f="kg" aria-describedby="nv-feed-e-kg" />
+            <p class="nv-err" id="nv-feed-e-kg" data-nv-feed-err="kg" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-feed-months">{s.months}</label>
+            <input id="nv-feed-months" type="number" inputmode="numeric" step="1" min="1" max="300" value="36" data-nv-feed-f="months" aria-describedby="nv-feed-e-months" />
+            <p class="nv-err" id="nv-feed-e-months" data-nv-feed-err="months" hidden></p>
+          </div>
+        </div>
+
+        <div class="nv-field">
+          <label for="nv-feed-activity">{s.activity}</label>
+          <select id="nv-feed-activity" data-nv-feed-f="activity" aria-describedby="nv-feed-e-activity">
+            {ACTIVITY.map((a) => <option value={a} selected={a === 'normal'}>{s.act[a]}</option>)}
+          </select>
+          <p class="nv-err" id="nv-feed-e-activity" data-nv-feed-err="activity" hidden></p>
+        </div>
+
+        <div class="nv-field">
+          <label for="nv-feed-kcal">{s.kcal}</label>
+          <input id="nv-feed-kcal" type="number" inputmode="decimal" step="0.1" min="0.5" max="9" value="3.5" data-nv-feed-f="kcal" aria-describedby="nv-feed-e-kcal nv-feed-kcal-hint" />
+          <p class="nv-muted" id="nv-feed-kcal-hint">{s.kcalHint}</p>
+          <p class="nv-err" id="nv-feed-e-kcal" data-nv-feed-err="kcal" hidden></p>
+        </div>
+
+        <button class="nv-btn nv-btn--ink nv-feed__submit" type="submit">{s.submit}</button>
+      </form>
+
+      <div class="nv-panel nv-feed__out" aria-live="polite" data-nv-feed-out>
+        <p class="nv-feed__big"><span data-nv-feed-grams>0</span> <small>g</small></p>
+        <p class="nv-feed__label">{s.grams}</p>
+        <dl class="nv-feed__facts">
+          <div><dt>{s.perMeal}</dt><dd><span data-nv-feed-meal>0</span> g</dd></div>
+          <div><dt>{s.energy}</dt><dd><span data-nv-feed-kcal>0</span> kcal</dd></div>
+        </dl>
+        <p class="nv-note" data-nv-feed-growing hidden>{s.growing}</p>
+        <p class="nv-muted">{s.weigh}</p>
+      </div>
+    </div>
+
+    <p class="nv-muted nv-disclaimer">{s.disclaimer}</p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { parse, plan, type Field, type Raw } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-feed]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const form = root.querySelector<HTMLFormElement>('[data-nv-feed-form]');
+    const out = root.querySelector<HTMLElement>('[data-nv-feed-out]');
+    if (!form || !out) return;
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const fmt = (n: number) => n.toLocaleString(loc);
+
+    const readRaw = (): Raw => ({
+      species: q<HTMLInputElement>('[data-nv-feed-sp]:checked')?.value ?? '',
+      kg: q<HTMLInputElement>('[data-nv-feed-f="kg"]')?.value ?? '',
+      months: q<HTMLInputElement>('[data-nv-feed-f="months"]')?.value ?? '',
+      activity: q<HTMLSelectElement>('[data-nv-feed-f="activity"]')?.value ?? '',
+      kcal: q<HTMLInputElement>('[data-nv-feed-f="kcal"]')?.value ?? '',
+    });
+
+    const setErr = (field: string, msg: string) => {
+      const err = q(`[data-nv-feed-err="${field}"]`);
+      const input = q(`[data-nv-feed-f="${field}"]`);
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+      input?.setAttribute('aria-invalid', String(!!msg));
+    };
+
+    const FIELDS_ALL = ['species', 'kg', 'months', 'activity', 'kcal'];
+    const clearErrs = () => FIELDS_ALL.forEach((f) => setErr(f, ''));
+
+    const showOut = (grams: number, meal: number, kcal: number, growing: boolean) => {
+      q('[data-nv-feed-grams]')!.textContent = fmt(grams);
+      q('[data-nv-feed-meal]')!.textContent = fmt(meal);
+      q('[data-nv-feed-kcal]')!.textContent = fmt(kcal);
+      q<HTMLElement>('[data-nv-feed-growing]')!.hidden = !growing;
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrs();
+      const r = parse(readRaw());
+      if (!r.ok) {
+        const { field, code } = r.error as { field: Field; code: 'missing' | 'range' | 'invalid' };
+        setErr(field, (s.errors as Record<string, Record<string, string>>)[field][code]);
+        q<HTMLElement>(`[data-nv-feed-f="${field}"]`)?.focus();
+        return;
+      }
+      const p = plan(r.values);
+      showOut(p.grams, p.perMeal, p.mer, p.growing);
+    });
+
+    // Keep the panel in step with the form: a result that no longer matches the inputs must not stay on screen.
+    const live = () => {
+      const r = parse(readRaw());
+      if (r.ok) {
+        clearErrs();
+        const p = plan(r.values);
+        showOut(p.grams, p.perMeal, p.mer, p.growing);
+      } else {
+        q('[data-nv-feed-grams]')!.textContent = '-';
+        q('[data-nv-feed-meal]')!.textContent = '-';
+        q('[data-nv-feed-kcal]')!.textContent = '-';
+        q<HTMLElement>('[data-nv-feed-growing]')!.hidden = true;
+      }
+    };
+    form.addEventListener('input', live);
+    form.addEventListener('change', live);
+
+    // The fields start with a 20 kg dog aged 36 months, so the panel matches the form from the start.
+    const first = parse({ species: 'dog', kg: '20', months: '36', activity: 'normal', kcal: '3.5' });
+    if (first.ok) {
+      const p = plan(first.values);
+      showOut(p.grams, p.perMeal, p.mer, false);
+    }
+  }
+</script>
+
+<style is:global>
+  .nv-feed__grid { display: grid; gap: 22px; margin: 8px 0 28px; align-items: start; }
+  .nv-feed__form { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
+  .nv-feed__form fieldset { min-width: 0; }
+  .nv-feed__row { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  .nv-feed__submit { justify-self: start; }
+  .nv-feed__out { position: sticky; top: 16px; text-align: start; }
+  .nv-feed__big { font-family: var(--display); font-weight: 700; font-size: clamp(2.6rem, 8vw, 3.6rem); color: var(--ink); line-height: 1; }
+  .nv-feed__big small { font-size: 1.2rem; font-weight: 600; }
+  .nv-feed__label { font-weight: 700; color: var(--ink-2); margin-top: 6px; }
+  .nv-feed__facts { margin: 18px 0 0; display: grid; gap: 10px; }
+  .nv-feed__facts div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .nv-feed__facts dt { color: var(--muted); }
+  .nv-feed__facts dd { margin: 0; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .nv-feed__out .nv-note { margin-top: 14px; }
+  .nv-feed__out .nv-muted { margin-top: 14px; }
+  @media (min-width: 560px) {
+    .nv-feed__row { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 900px) {
+    .nv-feed__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  }
+</style>

@@ -6,6 +6,8 @@ import Photo from '../Photo.astro';
 import { photosFor } from '../photo';
 import ToxicFood from '../features/toxic-food/ToxicFood.astro';
 import { strings as foodStrings } from '../features/toxic-food/strings';
+import FeedingCalculator from '../features/feeding-calculator/FeedingCalculator.astro';
+import { strings as feedStrings } from '../features/feeding-calculator/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -16,7 +18,10 @@ const ph = photosFor('nabd-vet');
 const VET_SLOTS = ['vet-rania', 'vet-omar', 'vet-samar'];
 const CLINIC_TEL = 'tel:+96265550142';
 // Feature links that only the footer shows (the header nav is full).
-const toolLinks = [{ href: '#/food', label: foodStrings[lang].footer }];
+const toolLinks = [
+  { href: '#/food', label: foodStrings[lang].footer },
+  { href: '#/feeding', label: feedStrings[lang].footer },
+];
 ---
 
 <div class="nv" data-nv data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -165,6 +170,7 @@ const toolLinks = [{ href: '#/food', label: foodStrings[lang].footer }];
         <h1 class="nv-h1" id="nv-h-pets" tabindex="-1" data-nv-title>{t.pets.title}</h1>
         <p class="nv-lede">{t.pets.lede}</p>
         <p class="nv-food__link"><a class="nv-link" href="#/food">{foodStrings[lang].link}</a></p>
+        <p class="nv-food__link"><a class="nv-link" href="#/feeding">{feedStrings[lang].link}</a></p>
 
         <div class="nv-split">
           <div class="nv-panel">
@@ -384,6 +390,7 @@ const toolLinks = [{ href: '#/food', label: foodStrings[lang].footer }];
     </section>
 
     <ToxicFood lang={lang} />
+    <FeedingCalculator lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
