@@ -27,6 +27,7 @@ export const meta: DemoMeta = {
       'Food search: can my pet eat this, by species, with amounts',
       'Feeding calculator: grams of food a day from weight, age and activity',
       'Pet age in human years, with the life stage and what helps',
+      'Night mode that follows the device and remembers your choice',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -37,6 +38,7 @@ export const meta: DemoMeta = {
       'بحث في الأطعمة: هل يأكل حيواني هذا؟ حسب النوع مع الكميات',
       'حاسبة التغذية: غرامات الطعام اليومية من الوزن والعمر والنشاط',
       'عمر الحيوان بالسنوات البشرية مع المرحلة العمرية وما يساعده',
+      'وضع ليلي يتبع جهازك ويحفظ اختيارك',
     ],
   },
   views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age'],
