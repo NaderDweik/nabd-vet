@@ -1,0 +1,344 @@
+---
+// Medication tracker: add a course, tick doses, see what is missed. Rules live in logic.ts.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const TIME_SLOTS = [0, 1, 2, 3];
+---
+
+<section class="nv-view nv-med" data-view="medication" data-nv-med aria-labelledby="nv-h-med" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-med" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+    <p class="nv-note nv-note--box nv-med__safety">{s.safety}</p>
+
+    <p class="nv-panel nv-med__nopets" data-nv-med-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <div class="nv-med__grid">
+      <div>
+        <form class="nv-form nv-panel nv-med__form" data-nv-med-form novalidate>
+          <h2 class="nv-h3">{s.formTitle}</h2>
+          <div class="nv-field">
+            <label for="nv-med-pet">{s.pet}</label>
+            <select id="nv-med-pet" data-nv-med-f="pet" aria-describedby="nv-med-e-pet"></select>
+            <p class="nv-err" id="nv-med-e-pet" data-nv-med-err="pet" hidden></p>
+          </div>
+          <div class="nv-feed__row">
+            <div class="nv-field">
+              <label for="nv-med-name">{s.name}</label>
+              <input id="nv-med-name" type="text" maxlength="40" autocomplete="off" data-nv-med-f="name" aria-describedby="nv-med-e-name" />
+              <p class="nv-err" id="nv-med-e-name" data-nv-med-err="name" hidden></p>
+            </div>
+            <div class="nv-field">
+              <label for="nv-med-dose">{s.dose}</label>
+              <input id="nv-med-dose" type="text" maxlength="40" autocomplete="off" data-nv-med-f="dose" aria-describedby="nv-med-e-dose" />
+              <p class="nv-err" id="nv-med-e-dose" data-nv-med-err="dose" hidden></p>
+            </div>
+          </div>
+          <fieldset class="nv-med__times">
+            <legend>{s.time}</legend>
+            <p class="nv-muted">{s.timesHint}</p>
+            <div class="nv-med__timegrid">
+              {TIME_SLOTS.map((i) => (
+                <div class="nv-field">
+                  <label for={`nv-med-t${i}`}>{s.time} {i + 1}</label>
+                  <input id={`nv-med-t${i}`} type="time" step="60" data-nv-med-time={i} aria-describedby="nv-med-e-time" />
+                </div>
+              ))}
+            </div>
+            <p class="nv-err" id="nv-med-e-time" data-nv-med-err="time" hidden></p>
+          </fieldset>
+          <div class="nv-feed__row">
+            <div class="nv-field">
+              <label for="nv-med-start">{s.startDay}</label>
+              <input id="nv-med-start" type="date" data-nv-med-f="startDay" aria-describedby="nv-med-e-start" />
+              <p class="nv-err" id="nv-med-e-start" data-nv-med-err="startDay" hidden></p>
+            </div>
+            <div class="nv-field">
+              <label for="nv-med-days">{s.days}</label>
+              <input id="nv-med-days" type="number" inputmode="numeric" min="0" max="365" step="1" value="0" data-nv-med-f="days" aria-describedby="nv-med-e-days" />
+              <p class="nv-err" id="nv-med-e-days" data-nv-med-err="days" hidden></p>
+            </div>
+          </div>
+          <button class="nv-btn nv-btn--ink nv-med__submit" type="submit" data-nv-med-submit>{s.submit}</button>
+        </form>
+
+        <div class="nv-panel nv-med__courses">
+          <h2 class="nv-h3">{s.coursesTitle}</h2>
+          <ul class="nv-med__list" data-nv-med-courses></ul>
+          <p class="nv-empty" data-nv-med-nocourses hidden>{s.noCourses}</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="nv-panel">
+          <h2 class="nv-h3">{s.todayTitle}</h2>
+          <ol class="nv-med__list nv-med__today" data-nv-med-today></ol>
+          <p class="nv-empty" data-nv-med-none hidden>{s.none}</p>
+        </div>
+
+        <div class="nv-panel nv-med__missed">
+          <h2 class="nv-h3">{s.missedTitle}</h2>
+          <p class="nv-summary" aria-live="polite" data-nv-med-count>{s.missedCount} <span data-nv-med-n>0</span></p>
+          <ul class="nv-med__list" data-nv-med-missed></ul>
+          <p class="nv-empty" data-nv-med-missnone hidden>{s.missedNone}</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="nv-sr" aria-live="polite" data-nv-med-msg></p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { cleanMeds, cleanTaken, dosesFor, makeMed, missedLastDays, validateMed, type Dose, type Med, type Taken } from './logic';
+  import { addDays, cleanPets, loadKey, localToday, newId, parseDay, saveKey } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-med]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+
+  const dayLabel = (day: string) => {
+    const ms = parseDay(day);
+    if (ms === null) return day;
+    return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(ms));
+  };
+
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const form = q<HTMLFormElement>('[data-nv-med-form]');
+    const today = () => localToday();
+    const nowMin = () => {
+      const n = new Date();
+      return n.getHours() * 60 + n.getMinutes();
+    };
+    let meds: Med[] = [];
+    let taken: Taken = {};
+    let pets: { id: string; name: string }[] = [];
+
+    const load = () => {
+      pets = cleanPets(loadKey('pets', [])) as { id: string; name: string }[];
+      meds = cleanMeds(loadKey('meds', [])).filter((m) => pets.some((p) => p.id === m.petId));
+      taken = cleanTaken(loadKey('taken', {}));
+    };
+    const petName = (id: string) => pets.find((p) => p.id === id)?.name ?? '';
+    const li = (cls = '') => {
+      const el = document.createElement('li');
+      if (cls) el.className = cls;
+      return el;
+    };
+    const span = (cls: string, text: string) => {
+      const el = document.createElement('span');
+      el.className = cls;
+      el.textContent = text;
+      return el;
+    };
+    const say = (msg: string) => {
+      const m = q('[data-nv-med-msg]');
+      if (m) m.textContent = msg;
+    };
+
+    const doseRow = (d: Dose): HTMLElement => {
+      const row = li(`nv-med__row is-${d.status}`);
+      const info = document.createElement('div');
+      info.className = 'nv-med__info';
+      info.append(
+        span('nv-med__time', d.time),
+        span('nv-med__name', `${d.med.name}${d.med.dose ? `, ${d.med.dose}` : ''}`),
+        span('nv-muted', petName(d.med.petId)),
+      );
+      const badge = span(`nv-med__badge is-${d.status}`, s.status[d.status]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nv-btn nv-btn--small nv-med__mark';
+      const given = d.status === 'taken';
+      btn.textContent = given ? s.undo : s.mark;
+      btn.setAttribute('aria-pressed', String(given));
+      btn.setAttribute('aria-label', given ? s.undoLabel(d.med.name, d.time) : s.markLabel(d.med.name, d.time));
+      btn.dataset.nvMedKey = d.key;
+      row.append(info, badge, btn);
+      return row;
+    };
+
+    const render = () => {
+      const now = nowMin();
+      const todays = dosesFor(meds, today(), today(), now, taken);
+      const today$ = q<HTMLOListElement>('[data-nv-med-today]')!;
+      today$.textContent = '';
+      todays.forEach((d) => today$.append(doseRow(d)));
+      q('[data-nv-med-none]')!.toggleAttribute('hidden', todays.length > 0);
+
+      const missed = missedLastDays(meds, today(), now, taken, 7).sort((a, b) => (a.day === b.day ? a.time.localeCompare(b.time) : b.day.localeCompare(a.day)));
+      q('[data-nv-med-n]')!.textContent = String(missed.length);
+      const missList = q<HTMLUListElement>('[data-nv-med-missed]')!;
+      missList.textContent = '';
+      missed.slice(0, 12).forEach((d) => {
+        const row = li('nv-med__row is-missed');
+        const info = document.createElement('div');
+        info.className = 'nv-med__info';
+        info.append(span('nv-med__time', dayLabel(d.day)), span('nv-med__name', `${d.time} ${d.med.name}`), span('nv-muted', petName(d.med.petId)));
+        const fix = document.createElement('button');
+        fix.type = 'button';
+        fix.className = 'nv-btn nv-btn--small nv-med__mark';
+        fix.textContent = s.mark;
+        fix.setAttribute('aria-label', s.markLabel(d.med.name, `${dayLabel(d.day)} ${d.time}`));
+        fix.dataset.nvMedKey = d.key;
+        row.append(info, fix);
+        missList.append(row);
+      });
+      q('[data-nv-med-missnone]')!.toggleAttribute('hidden', missed.length > 0);
+
+      const courses = q<HTMLUListElement>('[data-nv-med-courses]')!;
+      courses.textContent = '';
+      meds.forEach((m) => {
+        const row = li('nv-med__row');
+        const info = document.createElement('div');
+        info.className = 'nv-med__info';
+        const ends = m.days > 0 ? `${s.until} ${dayLabel(addDays(m.startDay, m.days))}` : s.ongoing;
+        info.append(
+          span('nv-med__name', `${m.name}${m.dose ? `, ${m.dose}` : ''}`),
+          span('nv-muted', `${petName(m.petId)} · ${m.times.join(', ')} · ${dayLabel(m.startDay)} ${ends}`),
+        );
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nv-btn nv-btn--ghost nv-btn--small nv-med__mark';
+        btn.textContent = s.remove;
+        btn.setAttribute('aria-label', s.removeLabel(m.name));
+        btn.dataset.nvMedRemove = m.id;
+        row.append(info, btn);
+        courses.append(row);
+      });
+      q('[data-nv-med-nocourses]')!.toggleAttribute('hidden', meds.length > 0);
+
+      const hasPets = pets.length > 0;
+      q('[data-nv-med-nopets]')!.toggleAttribute('hidden', hasPets);
+      const submit = q<HTMLButtonElement>('[data-nv-med-submit]');
+      if (submit) submit.disabled = !hasPets;
+      const petSel = q<HTMLSelectElement>('[data-nv-med-f="pet"]')!;
+      const keep = petSel.value;
+      petSel.textContent = '';
+      petSel.append(new Option(lang === 'ar' ? 'اختر' : 'Choose', ''));
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : '';
+    };
+
+    const setErr = (field: string, msg: string) => {
+      const err = q(`[data-nv-med-err="${field}"]`);
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+    };
+    const clearErrs = () => ['pet', 'name', 'dose', 'time', 'startDay', 'days'].forEach((f) => setErr(f, ''));
+
+    const readRaw = () => ({
+      petId: q<HTMLSelectElement>('[data-nv-med-f="pet"]')?.value ?? '',
+      name: q<HTMLInputElement>('[data-nv-med-f="name"]')?.value ?? '',
+      dose: q<HTMLInputElement>('[data-nv-med-f="dose"]')?.value ?? '',
+      times: [0, 1, 2, 3].map((i) => q<HTMLInputElement>(`[data-nv-med-time="${i}"]`)?.value ?? ''),
+      startDay: q<HTMLInputElement>('[data-nv-med-f="startDay"]')?.value || today(),
+      days: q<HTMLInputElement>('[data-nv-med-f="days"]')?.value ?? '0',
+    });
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearErrs();
+      const raw = readRaw();
+      const err = validateMed(raw, pets, today());
+      if (err) {
+        const msg = (s.errors as Record<string, Record<string, string>>)[err.field]?.[err.code] ?? '';
+        setErr(err.field, msg);
+        const target = err.field === 'time' ? q<HTMLInputElement>('[data-nv-med-time="0"]') : q<HTMLElement>(`[data-nv-med-f="${err.field}"]`);
+        target?.focus();
+        return;
+      }
+      const med = makeMed(raw, newId(), Date.now());
+      meds = [...meds, med];
+      saveKey('meds', meds);
+      form.reset();
+      q<HTMLInputElement>('[data-nv-med-f="days"]')!.value = '0';
+      render();
+      say(s.saved);
+    });
+
+    // Delegated clicks: tick or untick a dose, or remove a course.
+    root.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const mark = target.closest<HTMLElement>('[data-nv-med-key]');
+      if (mark?.dataset.nvMedKey) {
+        const key = mark.dataset.nvMedKey;
+        if (taken[key]) delete taken[key];
+        else taken[key] = true;
+        saveKey('taken', taken);
+        render();
+        q<HTMLButtonElement>(`[data-nv-med-key="${CSS.escape(key)}"]`)?.focus();
+        return;
+      }
+      const rm = target.closest<HTMLElement>('[data-nv-med-remove]');
+      if (rm?.dataset.nvMedRemove) {
+        const id = rm.dataset.nvMedRemove;
+        meds = meds.filter((m) => m.id !== id);
+        for (const k of Object.keys(taken)) if (k.startsWith(`${id}|`)) delete taken[k];
+        saveKey('meds', meds);
+        saveKey('taken', taken);
+        render();
+        say(s.removed);
+      }
+    });
+
+    // Pets and courses can change on other views, so reload whenever this view is opened.
+    load();
+    render();
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/medication') {
+        load();
+        render();
+      }
+    });
+    // Statuses change with the clock, so refresh once a minute while the page is open.
+    window.setInterval(() => {
+      if (!root.hidden) render();
+    }, 60000);
+  }
+</script>
+
+<style is:global>
+  .nv-med__safety { margin-bottom: 22px; }
+  .nv-med__nopets { margin-top: 18px; }
+  .nv-med__grid { display: grid; gap: 22px; margin-top: 22px; align-items: start; }
+  .nv-med__form, .nv-med__courses, .nv-med__missed { margin-bottom: 22px; }
+  .nv-med__form { display: grid; gap: 16px; }
+  .nv-med__times { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 8px; }
+  .nv-med__times legend { font-weight: 700; color: var(--ink); font-size: 0.95rem; padding: 0; margin-bottom: 4px; }
+  .nv-med__timegrid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nv-med__submit { justify-self: start; }
+  .nv-med__list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .nv-med__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; border-inline-start: 6px solid var(--leaf); }
+  .nv-med__row.is-due { border-inline-start-color: var(--sun); }
+  .nv-med__row.is-missed { border-inline-start-color: #b42318; }
+  .nv-med__row.is-taken { border-inline-start-color: var(--leaf); opacity: 0.9; }
+  .nv-med__info { display: grid; gap: 2px; min-width: 0; flex: 1 1 180px; }
+  .nv-med__time { font-family: var(--display); font-weight: 600; color: var(--ink); }
+  .nv-med__name { font-weight: 700; color: var(--ink-2); overflow-wrap: anywhere; }
+  .nv-med__badge { font-size: 0.85rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--sky-2); color: var(--ink-2); white-space: nowrap; }
+  .nv-med__badge.is-due { background: var(--sun); color: #0f211d; }
+  .nv-med__badge.is-missed { background: #b42318; color: #fff; }
+  .nv-med__badge.is-taken { background: var(--leaf-ink); color: #fff; }
+  .nv-med__mark { min-height: 44px; min-width: 44px; }
+  .nv-med__row .nv-btn--small { padding: 10px 16px; }
+  .nv .nv-med__today { margin-top: 12px; }
+  @media (min-width: 900px) {
+    .nv-med__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+  @media (max-width: 420px) {
+    .nv-med__timegrid { grid-template-columns: 1fr; }
+  }
+</style>
