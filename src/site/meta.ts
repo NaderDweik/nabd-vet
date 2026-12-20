@@ -29,6 +29,7 @@ export const meta: DemoMeta = {
       'Pet age in human years, with the life stage and what helps',
       'Night mode that follows the device and remembers your choice',
       'Medication tracker: doses by time, ticked off, with missed doses',
+      'Lost pet poster filled from the pet profile, ready to print on A4',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -41,12 +42,13 @@ export const meta: DemoMeta = {
       'عمر الحيوان بالسنوات البشرية مع المرحلة العمرية وما يساعده',
       'وضع ليلي يتبع جهازك ويحفظ اختيارك',
       'متتبّع الأدوية: جرعات حسب الوقت، تعليم وجرعات فائتة',
+      'ملصق حيوان مفقود يُملأ من ملف الحيوان، جاهز للطباعة بقياس A4',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },
