@@ -1,0 +1,255 @@
+---
+// Lost pet poster: a form on the left, a live A4 preview on the right, printed with window.print().
+// Checks and wording live in logic.ts and strings.ts.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+---
+
+<section class="nv-view nv-lost" data-view="poster" data-nv-lost aria-labelledby="nv-h-lost" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-lost" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <p class="nv-panel nv-lost__nopets" data-nv-lost-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <div class="nv-lost__grid">
+      <form class="nv-form nv-panel nv-lost__form" data-nv-lost-form novalidate>
+        <h2 class="nv-h3">{s.form}</h2>
+        <div class="nv-field">
+          <label for="nv-lost-pet">{s.pet}</label>
+          <select id="nv-lost-pet" data-nv-lost-f="petId" aria-describedby="nv-lost-e-pet"></select>
+          <p class="nv-err" id="nv-lost-e-pet" data-nv-lost-err="pet" hidden></p>
+        </div>
+        <div class="nv-field">
+          <label for="nv-lost-colour">{s.colour}</label>
+          <input id="nv-lost-colour" type="text" maxlength="60" autocomplete="off" data-nv-lost-f="colour" aria-describedby="nv-lost-e-colour" />
+          <p class="nv-err" id="nv-lost-e-colour" data-nv-lost-err="colour" hidden></p>
+        </div>
+        <div class="nv-field">
+          <label for="nv-lost-place">{s.place}</label>
+          <input id="nv-lost-place" type="text" maxlength="90" autocomplete="off" data-nv-lost-f="place" aria-describedby="nv-lost-e-place" />
+          <p class="nv-err" id="nv-lost-e-place" data-nv-lost-err="place" hidden></p>
+        </div>
+        <div class="nv-feed__row">
+          <div class="nv-field">
+            <label for="nv-lost-date">{s.date}</label>
+            <input id="nv-lost-date" type="date" data-nv-lost-f="date" aria-describedby="nv-lost-e-date" />
+            <p class="nv-err" id="nv-lost-e-date" data-nv-lost-err="date" hidden></p>
+          </div>
+          <div class="nv-field">
+            <label for="nv-lost-phone">{s.phone}</label>
+            <input id="nv-lost-phone" type="tel" inputmode="tel" autocomplete="tel" data-nv-lost-f="phone" aria-describedby="nv-lost-e-phone" />
+            <p class="nv-err" id="nv-lost-e-phone" data-nv-lost-err="phone" hidden></p>
+          </div>
+        </div>
+        <div class="nv-field">
+          <label for="nv-lost-desc">{s.description}</label>
+          <textarea id="nv-lost-desc" rows="3" maxlength="260" data-nv-lost-f="description" aria-describedby="nv-lost-e-description"></textarea>
+          <p class="nv-err" id="nv-lost-e-description" data-nv-lost-err="description" hidden></p>
+        </div>
+        <div class="nv-field">
+          <label for="nv-lost-reward">{s.reward}</label>
+          <input id="nv-lost-reward" type="text" maxlength="70" autocomplete="off" data-nv-lost-f="reward" aria-describedby="nv-lost-e-reward" />
+          <p class="nv-err" id="nv-lost-e-reward" data-nv-lost-err="reward" hidden></p>
+        </div>
+        <p class="nv-err nv-lost__printerr" data-nv-lost-printerr hidden>{s.printErr}</p>
+        <button class="nv-btn nv-btn--ink nv-lost__print" type="button" data-nv-lost-print>{s.print}</button>
+      </form>
+
+      <div class="nv-lost__previewwrap">
+        <p class="nv-kicker">{s.preview}</p>
+        <article class="nv-poster" data-nv-poster aria-label={s.preview}>
+          <p class="nv-poster__head">{s.head}</p>
+          <div class="nv-poster__photo" data-nv-poster-art></div>
+          <h2 class="nv-poster__name" data-nv-poster-name>{s.choose}</h2>
+          <dl class="nv-poster__facts">
+            <div><dt>{s.speciesLabel}</dt><dd data-nv-poster-kind></dd></div>
+            <div data-nv-poster-breedbox><dt>{s.breed}</dt><dd data-nv-poster-breed></dd></div>
+            <div data-nv-poster-colourbox><dt>{s.colourLabel}</dt><dd data-nv-poster-colour></dd></div>
+            <div data-nv-poster-agebox><dt>{s.age}</dt><dd data-nv-poster-age></dd></div>
+            <div><dt>{s.seen}</dt><dd data-nv-poster-seen></dd></div>
+          </dl>
+          <p class="nv-poster__desc" data-nv-poster-desc></p>
+          <p class="nv-poster__reward" data-nv-poster-rewardbox hidden><strong>{s.rewardLabel}:</strong> <span data-nv-poster-reward></span></p>
+          <p class="nv-poster__call"><strong>{s.call}:</strong> <span dir="ltr" data-nv-poster-phone></span></p>
+          <p class="nv-poster__note">{s.note}</p>
+        </article>
+      </div>
+    </div>
+
+    <p class="nv-sr" aria-live="polite" data-nv-lost-msg></p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { ageText, validate, type Form } from './logic';
+  import { cleanPets, loadKey, localToday, parseDay } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-lost]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const today = localToday();
+    let pets: { id: string; name: string; species: 'dog' | 'cat' | 'rabbit' | 'bird'; breed: string; birth: string }[] = [];
+
+    const load = () => {
+      pets = cleanPets(loadKey('pets', [])) as typeof pets;
+    };
+    const val = (f: string) => q<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(`[data-nv-lost-f="${f}"]`)?.value ?? '';
+    const readForm = (): Form => ({
+      petId: val('petId'),
+      colour: val('colour'),
+      place: val('place'),
+      date: val('date'),
+      description: val('description'),
+      phone: val('phone'),
+      reward: val('reward'),
+    });
+    const dayLabel = (day: string) => {
+      const ms = parseDay(day);
+      if (ms === null) return day;
+      return new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(ms));
+    };
+    const setText = (sel: string, text: string) => {
+      const el = q(sel);
+      if (el) el.textContent = text;
+    };
+    const setHidden = (sel: string, hide: boolean) => {
+      const el = q(sel);
+      if (el) el.hidden = hide;
+    };
+
+    const setErr = (field: string, msg: string) => {
+      const err = q(`[data-nv-lost-err="${field}"]`);
+      if (err) {
+        err.textContent = msg;
+        err.hidden = !msg;
+      }
+      q(`[data-nv-lost-f="${field === 'pet' ? 'petId' : field}"]`)?.setAttribute('aria-invalid', String(!!msg));
+    };
+
+    const preview = () => {
+      const f = readForm();
+      const pet = pets.find((p) => p.id === f.petId);
+      setText('[data-nv-poster-name]', pet ? pet.name : s.choose);
+      const art = q<HTMLElement>('[data-nv-poster-art]');
+      if (art) {
+        art.textContent = '';
+        const tpl = pet ? root.ownerDocument.querySelector<HTMLTemplateElement>(`template[data-nv-art="${pet.species}"]`) : null;
+        if (tpl) art.append(tpl.content.cloneNode(true));
+      }
+      setText('[data-nv-poster-kind]', pet ? s.species[pet.species] : '');
+      setText('[data-nv-poster-breed]', pet?.breed ?? '');
+      setHidden('[data-nv-poster-breedbox]', !pet?.breed);
+      setText('[data-nv-poster-colour]', f.colour.trim());
+      setHidden('[data-nv-poster-colourbox]', !f.colour.trim());
+      setText('[data-nv-poster-age]', pet ? ageText(pet.birth, today, lang) : '');
+      setHidden('[data-nv-poster-agebox]', !pet || !ageText(pet.birth, today, lang));
+      const seen = [f.place.trim(), f.date ? dayLabel(f.date) : ''].filter(Boolean).join(', ');
+      setText('[data-nv-poster-seen]', seen);
+      setText('[data-nv-poster-desc]', f.description.trim());
+      setHidden('[data-nv-poster-rewardbox]', !f.reward.trim());
+      setText('[data-nv-poster-reward]', f.reward.trim());
+      setText('[data-nv-poster-phone]', f.phone.trim());
+    };
+
+    const populatePets = () => {
+      const sel = q<HTMLSelectElement>('[data-nv-lost-f="petId"]');
+      if (!sel) return;
+      const keep = sel.value;
+      sel.textContent = '';
+      sel.append(new Option(s.choose, ''));
+      pets.forEach((p) => sel.append(new Option(p.name, p.id)));
+      sel.value = pets.some((p) => p.id === keep) ? keep : '';
+      setHidden('[data-nv-lost-nopets]', pets.length > 0);
+      const btn = q<HTMLButtonElement>('[data-nv-lost-print]');
+      if (btn) btn.disabled = pets.length === 0;
+    };
+
+    // Live preview as the visitor types.
+    root.querySelectorAll<HTMLElement>('[data-nv-lost-f]').forEach((el) => {
+      el.addEventListener('input', preview);
+      el.addEventListener('change', preview);
+    });
+
+    q<HTMLButtonElement>('[data-nv-lost-print]')?.addEventListener('click', () => {
+      ['pet', 'colour', 'place', 'date', 'description', 'phone', 'reward'].forEach((f) => setErr(f, ''));
+      setHidden('[data-nv-lost-printerr]', true);
+      const err = validate(readForm(), pets, today);
+      if (err) {
+        const msg = (s.errors as Record<string, Record<string, string>>)[err.field]?.[err.code] ?? '';
+        setErr(err.field, msg);
+        setHidden('[data-nv-lost-printerr]', false);
+        const target = q<HTMLElement>(`[data-nv-lost-f="${err.field === 'pet' ? 'petId' : err.field}"]`);
+        target?.focus();
+        return;
+      }
+      window.print();
+    });
+
+    // Pets can change on the My pets view, so reload when this view opens.
+    const reload = () => {
+      load();
+      populatePets();
+      preview();
+    };
+    reload();
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/poster') reload();
+    });
+  }
+</script>
+
+<style is:global>
+  .nv-lost__nopets { margin-top: 18px; }
+  .nv-lost__grid { display: grid; gap: 24px; margin-top: 22px; align-items: start; }
+  .nv-lost__form { display: grid; gap: 16px; }
+  .nv-lost__print { justify-self: start; }
+  .nv-lost__printerr { margin-top: -4px; }
+  .nv-lost__previewwrap { display: grid; gap: 10px; min-width: 0; }
+  .nv-poster {
+    background: #fff; color: #0f211d; border: 3px solid #0f5a46; border-radius: 18px; padding: 28px 26px;
+    text-align: center; display: grid; gap: 14px; justify-items: center; max-width: 560px; width: 100%; margin: 0 auto;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .nv-poster__head { font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: 0.08em; color: #b42318; line-height: 1; }
+  .nv[lang='ar'] .nv-poster__head { letter-spacing: 0; }
+  .nv-poster__photo { width: 120px; height: 120px; display: grid; place-items: center; border-radius: 50%; background: #fff6e6; overflow: hidden; }
+  .nv-poster__photo:empty { display: none; }
+  .nv-poster__photo svg, .nv-poster__photo img { width: 100%; height: 100%; }
+  .nv .nv-poster__name { font-family: var(--display); color: #0f211d; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.1; }
+  .nv .nv-poster__facts { margin: 0; width: 100%; display: grid; gap: 6px; grid-template-columns: 1fr 1fr; text-align: start; }
+  .nv .nv-poster__facts div { border-top: 1px solid #d9d9d9; padding-top: 6px; }
+  .nv .nv-poster__facts dt { font-weight: 700; color: #3e5f55; font-size: 0.85rem; }
+  .nv .nv-poster__facts dd { margin: 0; font-weight: 700; color: #0f211d; overflow-wrap: anywhere; }
+  .nv .nv-poster__facts div[hidden] { display: none; }
+  .nv .nv-poster p { color: #0f211d; }
+  .nv .nv-poster__desc { font-size: 1.05rem; max-width: 46ch; }
+  .nv .nv-poster__reward, .nv .nv-poster__call { font-size: 1.15rem; }
+  .nv .nv-poster__call span { font-weight: 800; font-size: 1.3rem; }
+  .nv .nv-poster__note { font-size: 0.9rem; color: #3e5f55; max-width: 46ch; }
+  .nv-poster [hidden] { display: none !important; }
+  @media (min-width: 900px) {
+    .nv-lost__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .nv-lost__previewwrap { position: sticky; top: 90px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    html, body, .nv, .nv-main { background: #fff !important; }
+    body * { visibility: hidden !important; }
+    .nv-poster, .nv-poster * { visibility: visible !important; }
+    .nv-lost__previewwrap { position: static !important; }
+    .nv-poster { position: absolute; left: 0; top: 0; width: 100%; max-width: none; margin: 0; border-width: 4px; box-shadow: none; }
+  }
+</style>
