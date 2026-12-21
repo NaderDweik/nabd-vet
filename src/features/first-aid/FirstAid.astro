@@ -1,0 +1,153 @@
+---
+// First-aid cards: pick a situation, read the steps, and see when to call the vet. Rules live in logic.ts.
+import { strings } from './strings';
+import { SITUATIONS } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const EMERGENCY_TEL = 'tel:+962795550199';
+---
+
+<section class="nv-view nv-aid" data-view="first-aid" data-nv-aid aria-labelledby="nv-h-aid" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-aid" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <div class="nv-banner nv-banner--emergency nv-aid__sos" role="alert">
+      <strong>{s.bannerTitle}</strong>
+      <p>{s.bannerBody}</p>
+      <a class="nv-btn nv-btn--sun" href={EMERGENCY_TEL}>{s.call}: <span dir="ltr">+962 79 555 0199</span></a>
+    </div>
+
+    <fieldset class="nv-aid__pickset">
+      <legend>{s.pickLegend}</legend>
+      <div class="nv-aid__picks">
+        {SITUATIONS.map((id) => (
+          <button class="nv-aid__pick" type="button" aria-pressed="false" aria-controls={`nv-aid-${id}`} data-nv-aid-pick={id}>
+            {s.cards[id].title}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="nv-panel nv-aid__pet">
+      <div class="nv-field">
+        <label for="nv-aid-pet">{s.petLabel}</label>
+        <select id="nv-aid-pet" data-nv-aid-pet aria-describedby="nv-aid-pethint">
+          <option value="">{s.noPet}</option>
+        </select>
+        <p class="nv-muted" id="nv-aid-pethint">{s.petHint}</p>
+      </div>
+      <p class="nv-aid__petline" data-nv-aid-petline hidden></p>
+    </div>
+
+    <p class="nv-sr" aria-live="polite" data-nv-aid-live></p>
+
+    {SITUATIONS.map((id) => {
+      const c = s.cards[id];
+      return (
+        <article class="nv-panel nv-aid__card" id={`nv-aid-${id}`} data-nv-aid-card={id} aria-labelledby={`nv-aid-h-${id}`} hidden>
+          <h2 class="nv-h2" id={`nv-aid-h-${id}`}>{c.title}</h2>
+          <p class="nv-aid__when">{c.when}</p>
+          <h3 class="nv-h3">{s.goNow}</h3>
+          <ul class="nv-aid__now">
+            {c.now.map((x) => <li>{x}</li>)}
+          </ul>
+          <h3 class="nv-h3">{s.doNow}</h3>
+          <ol class="nv-aid__steps">
+            {c.steps.map((x) => <li>{x}</li>)}
+          </ol>
+          <h3 class="nv-h3">{s.avoid}</h3>
+          <ul class="nv-aid__avoid">
+            {c.avoid.map((x) => <li>{x}</li>)}
+          </ul>
+        </article>
+      );
+    })}
+
+    <p class="nv-muted nv-disclaimer">{s.disclaimer}</p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { isSituation, petNote, type Situation } from './logic';
+  import { cleanPets, loadKey } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-aid]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const sel = root.querySelector<HTMLSelectElement>('[data-nv-aid-pet]');
+    const line = root.querySelector<HTMLElement>('[data-nv-aid-petline]');
+    const live = root.querySelector<HTMLElement>('[data-nv-aid-live]');
+    const pickButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-nv-aid-pick]')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-nv-aid-card]')];
+    if (!sel || !line || !live) return;
+    let pets: { id: string; name: string; species: string }[] = [];
+
+    const loadPets = () => {
+      pets = cleanPets(loadKey('pets', []));
+      const keep = sel.value;
+      sel.textContent = '';
+      sel.append(new Option(s.noPet, ''));
+      pets.forEach((p) => sel.append(new Option(p.name, p.id)));
+      sel.value = pets.some((p) => p.id === keep) ? keep : '';
+      showPetNote();
+    };
+
+    // Shows a species note only for a saved pet that has one.
+    const showPetNote = () => {
+      const pet = pets.find((p) => p.id === sel.value);
+      const note = pet ? petNote(s.speciesNotes, pet.species) : '';
+      line.textContent = pet && note ? s.forPet(pet.name, note) : '';
+      line.hidden = !note;
+    };
+
+    const show = (id: string | undefined) => {
+      if (!id || !isSituation(id)) return;
+      cards.forEach((c) => {
+        c.hidden = c.dataset.nvAidCard !== id;
+      });
+      pickButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nvAidPick === id)));
+      live.textContent = s.shown(s.cards[id as Situation].title);
+    };
+
+    pickButtons.forEach((b) => b.addEventListener('click', () => show(b.dataset.nvAidPick)));
+    sel.addEventListener('change', showPetNote);
+    // Pets can change on the My pets view, so reload when this view opens.
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/first-aid') loadPets();
+    });
+    loadPets();
+  }
+</script>
+
+<style is:global>
+  .nv-aid__sos { margin-top: 22px; }
+  .nv-aid__pickset { border: 0; padding: 0; margin: 22px 0 0; min-width: 0; }
+  .nv-aid__pickset legend { font-family: var(--display); font-weight: 600; color: var(--ink); font-size: 1.15rem; padding: 0; margin-bottom: 10px; }
+  .nv-aid__picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .nv-aid__pick {
+    min-height: 44px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--paper);
+    color: var(--ink-2); font: inherit; font-weight: 700; cursor: pointer; text-align: center;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .nv-aid__pick:hover { border-color: var(--leaf); }
+  .nv-aid__pick[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--cream); }
+  .nv-aid__pick:focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px; }
+  .nv-aid__pet { margin-top: 18px; display: grid; gap: 10px; }
+  .nv-aid__petline { margin: 0; font-weight: 700; color: var(--ink); }
+  .nv-aid__card { margin-top: 22px; display: grid; gap: 10px; border-top: 6px solid var(--ink); }
+  .nv-aid__when { margin: 0; }
+  .nv-aid__now { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; font-weight: 700; color: var(--ink-2); }
+  .nv-aid__steps, .nv-aid__avoid { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 8px; }
+  .nv-aid__avoid { list-style: disc; }
+  .nv-aid [hidden] { display: none !important; }
+  @media (min-width: 900px) {
+    .nv-aid__picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
