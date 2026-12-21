@@ -15,6 +15,8 @@ import LostPetPoster from '../features/lost-pet-poster/LostPetPoster.astro';
 import { strings as posterStrings } from '../features/lost-pet-poster/strings';
 import { strings as medStrings } from '../features/medication-tracker/strings';
 import { strings as ageStrings } from '../features/pet-years/strings';
+import FirstAid from '../features/first-aid/FirstAid.astro';
+import { strings as aidStrings } from '../features/first-aid/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -31,6 +33,7 @@ const toolLinks = [
   { href: '#/age', label: ageStrings[lang].footer },
   { href: '#/medication', label: medStrings[lang].footer },
   { href: '#/poster', label: posterStrings[lang].footer },
+  { href: '#/first-aid', label: aidStrings[lang].footer },
 ];
 ---
 
@@ -185,6 +188,7 @@ const toolLinks = [
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/age">{ageStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/medication">{medStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/poster">{posterStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/first-aid">{aidStrings[lang].link}</a>
         </div>
 
         <div class="nv-split">
@@ -409,6 +413,7 @@ const toolLinks = [
     <PetYears lang={lang} />
     <MedicationTracker lang={lang} />
     <LostPetPoster lang={lang} />
+    <FirstAid lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
