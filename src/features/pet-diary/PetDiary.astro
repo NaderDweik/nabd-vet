@@ -1,0 +1,336 @@
+---
+// Pet diary: write a day for a saved pet, read the timeline, print a summary for the vet. Rules live in logic.ts.
+import { strings } from './strings';
+import { symptoms } from '../../site/content';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const MOOD_KEYS = ['good', 'ok', 'low', 'poorly'] as const;
+const APPETITE_KEYS = ['full', 'some', 'none'] as const;
+const EMERGENCY_TEL = 'tel:+962795550199';
+---
+
+<section class="nv-view nv-diary" data-view="diary" data-nv-diary aria-labelledby="nv-h-diary" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-diary" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+    <p class="nv-note nv-note--box nv-diary__safety">{s.safety}</p>
+
+    <p class="nv-panel nv-diary__nopets" data-nv-diary-nopets hidden>
+      {s.noPets} <a class="nv-link" href="#/pets">{s.addPet}</a>
+    </p>
+
+    <div class="nv-diary__grid">
+      <form class="nv-form nv-panel nv-diary__form" data-nv-diary-form novalidate>
+        <h2 class="nv-h3">{s.formTitle}</h2>
+        <div class="nv-field">
+          <label for="nv-diary-pet">{s.pet}</label>
+          <select id="nv-diary-pet" data-nv-diary-f="petId" aria-describedby="nv-diary-e-pet"></select>
+          <p class="nv-err" id="nv-diary-e-pet" data-nv-diary-err="pet" hidden></p>
+        </div>
+        <div class="nv-field">
+          <label for="nv-diary-day">{s.day}</label>
+          <input id="nv-diary-day" type="date" data-nv-diary-f="day" aria-describedby="nv-diary-e-day" />
+          <p class="nv-err" id="nv-diary-e-day" data-nv-diary-err="day" hidden></p>
+        </div>
+
+        <fieldset class="nv-diary__set" aria-describedby="nv-diary-e-mood">
+          <legend>{s.mood}</legend>
+          <div class="nv-food__chips">
+            {MOOD_KEYS.map((k) => (
+              <label class="nv-food__chip">
+                <input type="radio" name="nv-diary-mood" value={k} data-nv-diary-f="mood" />
+                <span>{s.moodLabel[k]}</span>
+              </label>
+            ))}
+          </div>
+          <p class="nv-err" id="nv-diary-e-mood" data-nv-diary-err="mood" hidden></p>
+        </fieldset>
+
+        <fieldset class="nv-diary__set" aria-describedby="nv-diary-e-appetite">
+          <legend>{s.appetite}</legend>
+          <div class="nv-food__chips">
+            {APPETITE_KEYS.map((k) => (
+              <label class="nv-food__chip">
+                <input type="radio" name="nv-diary-appetite" value={k} data-nv-diary-f="appetite" />
+                <span>{s.appetiteLabel[k]}</span>
+              </label>
+            ))}
+          </div>
+          <p class="nv-err" id="nv-diary-e-appetite" data-nv-diary-err="appetite" hidden></p>
+        </fieldset>
+
+        <fieldset class="nv-diary__set" aria-describedby="nv-diary-symhint nv-diary-e-symptoms">
+          <legend>{s.symptoms}</legend>
+          <p class="nv-muted" id="nv-diary-symhint">{s.symptomsHint}</p>
+          <div class="nv-diary__syms">
+            {symptoms.map((x) => (
+              <label class="nv-diary__sym">
+                <input type="checkbox" value={x.id} data-nv-diary-sym />
+                <span>{x.text[lang]}</span>
+              </label>
+            ))}
+          </div>
+          <p class="nv-err" id="nv-diary-e-symptoms" data-nv-diary-err="symptoms" hidden></p>
+        </fieldset>
+
+        <div class="nv-field">
+          <label for="nv-diary-note">{s.note}</label>
+          <textarea id="nv-diary-note" rows="3" maxlength="200" data-nv-diary-f="note" aria-describedby="nv-diary-notehint nv-diary-e-note"></textarea>
+          <p class="nv-muted" id="nv-diary-notehint">{s.noteHint}</p>
+          <p class="nv-err" id="nv-diary-e-note" data-nv-diary-err="note" hidden></p>
+        </div>
+
+        <div class="nv-banner nv-banner--emergency" data-nv-diary-sos role="alert" hidden>
+          <strong>{s.emergencyTitle}</strong>
+          <p>{s.emergencyBody}</p>
+          <a class="nv-btn nv-btn--sun" href={EMERGENCY_TEL}>{s.emergencyCall}: <span dir="ltr">+962 79 555 0199</span></a>
+        </div>
+
+        <button class="nv-btn nv-btn--ink nv-diary__save" type="submit" data-nv-diary-save>{s.save}</button>
+      </form>
+
+      <div class="nv-diary__side">
+        <article class="nv-panel nv-diary__sheet" data-nv-diary-sheet aria-labelledby="nv-diary-sheet-h">
+          <h2 class="nv-h3" id="nv-diary-sheet-h" data-nv-diary-sheet-title>{s.forVet}</h2>
+          <p class="nv-summary" data-nv-diary-summary></p>
+          <h3 class="nv-h3">{s.summaryTitle}</h3>
+          <dl class="nv-diary__facts" data-nv-diary-facts></dl>
+          <h3 class="nv-h3">{s.timelineTitle}</h3>
+          <p class="nv-empty" data-nv-diary-empty hidden>{s.none}</p>
+          <ol class="nv-diary__list" data-nv-diary-list></ol>
+        </article>
+        <button class="nv-btn nv-btn--ghost nv-diary__print" type="button" data-nv-diary-print>{s.print}</button>
+        <p class="nv-muted">{s.printNote}</p>
+      </div>
+    </div>
+
+    <p class="nv-sr" aria-live="polite" data-nv-diary-msg></p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { cleanDiary, needsCall, remove, summary, timeline, upsert, validateEntry, type Entry, type Form } from './logic';
+  import { cleanPets, localToday, loadKey, newId, saveKey } from '../../site/logic';
+  import { symptoms as symptomList } from '../../site/content';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-diary]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const form = q<HTMLFormElement>('[data-nv-diary-form]');
+    const petSel = q<HTMLSelectElement>('[data-nv-diary-f="petId"]');
+    const dayIn = q<HTMLInputElement>('[data-nv-diary-f="day"]');
+    const noteIn = q<HTMLTextAreaElement>('[data-nv-diary-f="note"]');
+    const list = q<HTMLOListElement>('[data-nv-diary-list]');
+    const msg = q('[data-nv-diary-msg]');
+    if (!form || !petSel || !dayIn || !noteIn || !list || !msg) return;
+    let pets: { id: string; name: string; species: string; birth: string }[] = [];
+    let entries: Entry[] = [];
+
+    const label = (day: string) => {
+      const t = Date.parse(`${day}T00:00:00Z`);
+      return Number.isNaN(t) ? day : new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(t));
+    };
+    const symText = (id: string) => symptomList.find((x) => x.id === id)?.text[lang] ?? id;
+    const setErr = (field: string, text: string) => {
+      const el = q(`[data-nv-diary-err="${field}"]`);
+      if (el) {
+        el.textContent = text;
+        el.hidden = !text;
+      }
+    };
+    const readForm = (): Form => ({
+      petId: petSel.value,
+      day: dayIn.value,
+      mood: q<HTMLInputElement>('input[name="nv-diary-mood"]:checked')?.value ?? '',
+      appetite: q<HTMLInputElement>('input[name="nv-diary-appetite"]:checked')?.value ?? '',
+      symptoms: [...root.querySelectorAll<HTMLInputElement>('[data-nv-diary-sym]:checked')].map((c) => c.value),
+      note: noteIn.value,
+    });
+
+    const persist = () => saveKey('diary', entries);
+
+    const renderSheet = () => {
+      const today = localToday();
+      const pet = pets.find((p) => p.id === petSel.value);
+      const sum = pet ? summary(entries, pet.id, today) : null;
+      const title = q('[data-nv-diary-sheet-title]');
+      if (title) title.textContent = pet ? `${s.forVet}: ${pet.name}` : s.forVet;
+      const sumEl = q('[data-nv-diary-summary]');
+      const facts = q('[data-nv-diary-facts]');
+      if (sumEl) sumEl.textContent = sum ? `${s.summaryCount} ${sum.count}` : '';
+      if (facts && sum) {
+        facts.textContent = '';
+        const signs = Object.entries(sum.symptomCounts)
+          .map(([id, n]) => `${symText(id)} (${n})`)
+          .join('; ');
+        const rows: [string, string][] = [
+          [s.summaryNotEating, String(sum.notEating)],
+          [s.summaryQuiet, String(sum.quietOrPoorly)],
+          [s.summarySigns, signs || s.summaryNone],
+        ];
+        for (const [k, v] of rows) {
+          const row = document.createElement('div');
+          const dt = document.createElement('dt');
+          const dd = document.createElement('dd');
+          dt.textContent = k;
+          dd.textContent = v;
+          row.append(dt, dd);
+          facts.append(row);
+        }
+      } else if (facts) facts.textContent = '';
+      const days = pet ? timeline(entries, pet.id) : [];
+      list.textContent = '';
+      for (const e of days) {
+        const li = document.createElement('li');
+        li.className = 'nv-diary__item';
+        const head = document.createElement('p');
+        head.className = 'nv-diary__day';
+        const time = document.createElement('time');
+        time.dateTime = e.day;
+        time.textContent = label(e.day);
+        head.append(time);
+        const state = document.createElement('p');
+        state.textContent = `${s.moodLabel[e.mood]} · ${s.appetiteLabel[e.appetite]}`;
+        li.append(head, state);
+        if (e.symptoms.length) {
+          const ul = document.createElement('ul');
+          ul.className = 'nv-diary__signs';
+          for (const id of e.symptoms) {
+            const sli = document.createElement('li');
+            sli.textContent = symText(id);
+            ul.append(sli);
+          }
+          li.append(ul);
+        }
+        if (e.note) {
+          const n = document.createElement('p');
+          n.className = 'nv-diary__note';
+          n.textContent = e.note;
+          li.append(n);
+        }
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'nv-btn nv-btn--ghost nv-btn--small nv-diary__remove';
+        del.textContent = s.remove;
+        del.setAttribute('aria-label', s.removeLabel(label(e.day)));
+        del.addEventListener('click', () => {
+          entries = remove(entries, e.id);
+          persist();
+          renderSheet();
+          msg!.textContent = s.removed;
+        });
+        li.append(del);
+        list.append(li);
+      }
+      const empty = q('[data-nv-diary-empty]');
+      if (empty) empty.hidden = !!pet && days.length > 0;
+    };
+
+    const populatePets = () => {
+      const keep = petSel.value;
+      petSel.textContent = '';
+      petSel.append(new Option(s.choosePet, ''));
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : '';
+      const nopets = q('[data-nv-diary-nopets]');
+      if (nopets) nopets.hidden = pets.length > 0;
+    };
+
+    const reload = () => {
+      const today = localToday();
+      pets = cleanPets(loadKey('pets', []));
+      entries = cleanDiary(loadKey('diary', []));
+      populatePets();
+      dayIn.max = today;
+      if (!dayIn.value) dayIn.value = today;
+      renderSheet();
+    };
+
+    petSel.addEventListener('change', renderSheet);
+
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const today = localToday();
+      ['pet', 'day', 'mood', 'appetite', 'symptoms', 'note'].forEach((f) => setErr(f, ''));
+      const f = readForm();
+      const err = validateEntry(f, pets, today);
+      q<HTMLElement>('[data-nv-diary-sos]')!.hidden = true;
+      if (err) {
+        const text = (s.errors as Record<string, Record<string, string>>)[err.field]?.[err.code] ?? '';
+        setErr(err.field, text);
+        const target = q<HTMLElement>(`[data-nv-diary-f="${err.field === 'pet' ? 'petId' : err.field}"]`) ?? q<HTMLElement>('[data-nv-diary-f="mood"]');
+        target?.focus();
+        msg!.textContent = text;
+        return;
+      }
+      const existed = entries.some((e) => e.petId === f.petId && e.day === f.day);
+      entries = upsert(entries, { petId: f.petId, day: f.day, mood: f.mood as Entry['mood'], appetite: f.appetite as Entry['appetite'], symptoms: f.symptoms, note: f.note.trim() }, newId(), Date.now());
+      persist();
+      if (needsCall(f.symptoms)) q<HTMLElement>('[data-nv-diary-sos]')!.hidden = false;
+      // Clear the day's answers, keep the pet and date for the next entry.
+      root.querySelectorAll<HTMLInputElement>('input[name="nv-diary-mood"], input[name="nv-diary-appetite"], [data-nv-diary-sym]').forEach((i) => {
+        i.checked = false;
+      });
+      noteIn.value = '';
+      petSel.value = f.petId;
+      renderSheet();
+      msg!.textContent = existed ? s.updated : s.saved;
+    });
+
+    q<HTMLButtonElement>('[data-nv-diary-print]')?.addEventListener('click', () => window.print());
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/diary') reload();
+    });
+    reload();
+  }
+</script>
+
+<style is:global>
+  .nv-diary__safety { margin-top: 16px; }
+  .nv-diary__nopets { margin-top: 18px; }
+  .nv-diary__grid { display: grid; gap: 24px; margin-top: 22px; align-items: start; }
+  .nv-diary__form { display: grid; gap: 16px; }
+  .nv-diary__set { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 8px; }
+  .nv-diary__set legend { font-family: var(--display); font-weight: 600; color: var(--ink); padding: 0; margin-bottom: 6px; }
+  .nv-diary__syms { display: grid; gap: 8px; margin-top: 8px; }
+  .nv-diary__sym { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px 12px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); cursor: pointer; }
+  .nv-diary__sym input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--ink); flex: none; }
+  .nv-diary__sym:has(input:focus-visible) { outline: 3px solid var(--leaf); outline-offset: 2px; }
+  .nv-diary__save { justify-self: start; }
+  .nv-diary__side { display: grid; gap: 12px; min-width: 0; }
+  .nv-diary__facts { margin: 0; display: grid; gap: 6px; }
+  .nv-diary__facts div { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .nv-diary__facts dt { font-weight: 700; color: var(--muted); }
+  .nv-diary__facts dd { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+  .nv-diary__list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+  .nv-diary__item { border-inline-start: 4px solid var(--leaf); padding-inline-start: 12px; display: grid; gap: 4px; justify-items: start; }
+  .nv-diary__item p { margin: 0; color: var(--ink-2); }
+  .nv-diary__day time { font-weight: 700; color: var(--ink); }
+  .nv-diary__signs { margin: 0; padding-inline-start: 1.2em; color: var(--ink-2); }
+  .nv-diary__note { font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+  .nv-diary__remove { margin-top: 2px; }
+  .nv-diary [hidden] { display: none !important; }
+  @media (min-width: 900px) {
+    .nv-diary__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .nv-diary__side { position: sticky; top: 90px; }
+  }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    html, body, .nv, .nv-main { background: #fff !important; color: #000 !important; }
+    body * { visibility: hidden !important; }
+    .nv-diary__sheet, .nv-diary__sheet * { visibility: visible !important; }
+    .nv-diary__sheet { position: absolute; left: 0; top: 0; width: 100%; border: 0; box-shadow: none; background: #fff !important; color: #000 !important; }
+    .nv-diary__sheet * { color: #000 !important; background: transparent !important; }
+    .nv-diary__remove, .nv-diary__print { display: none !important; }
+    .nv-diary__side { position: static !important; }
+  }
+</style>
