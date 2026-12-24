@@ -23,6 +23,8 @@ import NewPetChecklist from '../features/new-pet-checklist/NewPetChecklist.astro
 import { strings as clStrings } from '../features/new-pet-checklist/strings';
 import TravelPlanner from '../features/travel-planner/TravelPlanner.astro';
 import { strings as tripStrings } from '../features/travel-planner/strings';
+import BreedGuide from '../features/breed-guide/BreedGuide.astro';
+import { strings as breedStrings } from '../features/breed-guide/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -43,6 +45,7 @@ const toolLinks = [
   { href: '#/diary', label: diaryStrings[lang].footer },
   { href: '#/checklist', label: clStrings[lang].footer },
   { href: '#/travel', label: tripStrings[lang].footer },
+  { href: '#/breeds', label: breedStrings[lang].footer },
 ];
 ---
 
@@ -201,6 +204,7 @@ const toolLinks = [
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/diary">{diaryStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/checklist">{clStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/travel">{tripStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/breeds">{breedStrings[lang].link}</a>
         </div>
 
         <div class="nv-split">
@@ -429,6 +433,7 @@ const toolLinks = [
     <PetDiary lang={lang} />
     <NewPetChecklist lang={lang} />
     <TravelPlanner lang={lang} />
+    <BreedGuide lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
