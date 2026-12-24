@@ -1,0 +1,200 @@
+---
+// Breed guide: look up breeds and compare two side by side. Rules and breed data live in logic.ts.
+import { strings } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = strings[lang];
+const SPECIES = ['dog', 'cat', 'rabbit', 'bird'] as const;
+---
+
+<section class="nv-view nv-breed" data-view="breeds" data-nv-breed aria-labelledby="nv-h-breed" hidden>
+  <div class="nv-wrap">
+    <p class="nv-kicker">{s.kicker}</p>
+    <h1 class="nv-h1" id="nv-h-breed" tabindex="-1" data-nv-title>{s.title}</h1>
+    <p class="nv-lede">{s.lede}</p>
+
+    <div class="nv-form nv-panel nv-breed__form">
+      <div class="nv-feed__row">
+        <div class="nv-field">
+          <label for="nv-breed-sp">{s.species}</label>
+          <select id="nv-breed-sp" data-nv-breed-sp>
+            {SPECIES.map((k) => <option value={k}>{s.sp[k]}</option>)}
+          </select>
+        </div>
+        <div class="nv-field">
+          <label for="nv-breed-pet">{s.petLabel}</label>
+          <select id="nv-breed-pet" data-nv-breed-pet>
+            <option value="">{s.noPet}</option>
+          </select>
+        </div>
+      </div>
+      <div class="nv-feed__row">
+        <div class="nv-field">
+          <label for="nv-breed-a">{s.breedA}</label>
+          <select id="nv-breed-a" data-nv-breed-a></select>
+        </div>
+        <div class="nv-field">
+          <label for="nv-breed-b">{s.breedB}</label>
+          <select id="nv-breed-b" data-nv-breed-b></select>
+        </div>
+      </div>
+      <p class="nv-note" data-nv-breed-note aria-live="polite"></p>
+    </div>
+
+    <h2 class="nv-h2 nv-breed__h" data-nv-breed-cmp-title>{s.compareTitle}</h2>
+    <div class="nv-breed__cards" data-nv-breed-cards></div>
+
+    <p class="nv-muted nv-disclaimer">{s.disclaimer}</p>
+  </div>
+</section>
+
+<script>
+  import { strings } from './strings';
+  import { breedById, breedsFor, canCompare, findBreed, type Breed } from './logic';
+  import { cleanPets, loadKey } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-nv-breed]');
+  const lang: 'en' | 'ar' = document.querySelector('[data-nv]')?.getAttribute('data-lang') === 'ar' ? 'ar' : 'en';
+  const s = strings[lang];
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const q = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const spSel = q<HTMLSelectElement>('[data-nv-breed-sp]');
+    const petSel = q<HTMLSelectElement>('[data-nv-breed-pet]');
+    const aSel = q<HTMLSelectElement>('[data-nv-breed-a]');
+    const bSel = q<HTMLSelectElement>('[data-nv-breed-b]');
+    const note = q('[data-nv-breed-note]');
+    const cards = q('[data-nv-breed-cards]');
+    if (!spSel || !petSel || !aSel || !bSel || !note || !cards) return;
+    let pets: { id: string; name: string; species: string; breed: string }[] = [];
+    // What the saved pet's breed says. Kept apart from the same-breed warning, which render() sets.
+    let petMsg = '';
+
+    const nameOf = (b: Breed) => (lang === 'ar' ? b.ar : b.en);
+    const fill = (sel: HTMLSelectElement, species: string, keep?: string) => {
+      sel.textContent = '';
+      sel.append(new Option(s.choose, ''));
+      breedsFor(species).forEach((b) => sel.append(new Option(nameOf(b), b.id)));
+      sel.value = keep && breedsFor(species).some((b) => b.id === keep) ? keep : '';
+    };
+
+    const card = (b: Breed) => {
+      const info = (s.breeds as Record<string, { note: string; issues: string[] }>)[b.id];
+      const article = document.createElement('article');
+      article.className = 'nv-panel nv-breed__card';
+      const h = document.createElement('h3');
+      h.className = 'nv-h3';
+      h.textContent = nameOf(b);
+      const p = document.createElement('p');
+      p.textContent = info.note;
+      const dl = document.createElement('dl');
+      dl.className = 'nv-breed__facts';
+      const rows: [string, string][] = [
+        [s.sizeLabel, s.size[b.size]],
+        [s.energyLabel, s.level[b.energy]],
+        [s.groomingLabel, s.level[b.grooming]],
+      ];
+      for (const [k, v] of rows) {
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = k;
+        dd.textContent = v;
+        row.append(dt, dd);
+        dl.append(row);
+      }
+      const issuesH = document.createElement('p');
+      issuesH.className = 'nv-breed__issues-h';
+      issuesH.textContent = s.issuesTitle;
+      const ul = document.createElement('ul');
+      ul.className = 'nv-breed__issues';
+      for (const x of info.issues) {
+        const li = document.createElement('li');
+        li.textContent = x;
+        ul.append(li);
+      }
+      article.append(h, p, dl, issuesH, ul);
+      return article;
+    };
+
+    const render = () => {
+      const a = aSel.value;
+      const b = bSel.value;
+      cards.textContent = '';
+      const verdict = a && b ? canCompare(a, b) : 'missing';
+      note.textContent = verdict === 'same' ? s.same : petMsg;
+      if (verdict === 'same') return;
+      if (verdict === 'missing') {
+        const only = breedById(a) ?? breedById(b);
+        if (only) cards.append(card(only));
+        return;
+      }
+      cards.append(card(breedById(a)!), card(breedById(b)!));
+    };
+
+    // Starts with the first two breeds of a species, so the page always shows a comparison.
+    const fillPair = (species: string, aId?: string, bId?: string) => {
+      const list = breedsFor(species);
+      fill(aSel, species, aId ?? list[0]?.id);
+      fill(bSel, species, bId ?? list[1]?.id);
+    };
+
+    const onSpecies = () => {
+      fillPair(spSel.value);
+      render();
+    };
+
+    spSel.addEventListener('change', onSpecies);
+    aSel.addEventListener('change', render);
+    bSel.addEventListener('change', render);
+
+    petSel.addEventListener('change', () => {
+      const pet = pets.find((p) => p.id === petSel.value);
+      if (!pet) {
+        petMsg = '';
+        render();
+        return;
+      }
+      spSel.value = pet.species;
+      const match = findBreed(pet.breed, pet.species);
+      fillPair(pet.species, match?.id);
+      petMsg = match ? s.matched(nameOf(match)) : pet.breed ? s.notMatched : '';
+      render();
+    });
+
+    const load = () => {
+      pets = cleanPets(loadKey('pets', []));
+      const keep = petSel.value;
+      petSel.textContent = '';
+      petSel.append(new Option(s.noPet, ''));
+      pets.forEach((p) => petSel.append(new Option(p.name, p.id)));
+      petSel.value = pets.some((p) => p.id === keep) ? keep : '';
+    };
+
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#/breeds') load();
+    });
+    load();
+    onSpecies();
+  }
+</script>
+
+<style is:global>
+  .nv-breed__form { display: grid; gap: 14px; margin-top: 22px; }
+  .nv-breed__form .nv-note { margin: 0; color: var(--ink); }
+  .nv-breed__h { margin-top: 28px; }
+  .nv-breed__cards { display: grid; gap: 16px; margin-top: 14px; }
+  .nv-breed__card { display: grid; gap: 12px; align-content: start; border-top: 6px solid var(--leaf); }
+  .nv-breed__card p { margin: 0; color: var(--ink-2); }
+  .nv-breed__facts { margin: 0; display: grid; gap: 6px; }
+  .nv-breed__facts div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+  .nv-breed__facts dt { font-weight: 700; color: var(--muted); }
+  .nv-breed__facts dd { margin: 0; font-weight: 700; color: var(--ink); }
+  .nv-breed__issues-h { font-weight: 700; color: var(--ink); }
+  .nv-breed__issues { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 4px; color: var(--ink-2); }
+  .nv-breed [hidden] { display: none !important; }
+  @media (min-width: 900px) {
+    .nv-breed__cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  }
+</style>
