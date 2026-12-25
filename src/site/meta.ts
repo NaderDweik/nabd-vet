@@ -35,6 +35,7 @@ export const meta: DemoMeta = {
       'New pet checklist for the first 30 days, by species, counted from the day the pet came home',
       'Pet travel planner: paperwork and vaccines counted back from the travel date, with a reminder to check each country',
       'Breed guide: size, energy, grooming and common issues, with two breeds compared side by side',
+      'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -53,12 +54,13 @@ export const meta: DemoMeta = {
       'قائمة الحيوان الجديد لأول 30 يوماً حسب النوع، تُحسب من يوم وصوله إلى البيت',
       'مخطط سفر الحيوان: الأوراق والتطعيمات محسوبة بالعودة من تاريخ السفر، مع تذكير بالتحقق من قواعد كل دولة',
       'دليل السلالات: الحجم والنشاط والعناية والمشكلات الشائعة، مع مقارنة سلالتين جنباً إلى جنب',
+      'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'comfort'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist', 'Pet travel', 'Breed guide'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد', 'سفر الحيوان', 'دليل السلالات'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist', 'Pet travel', 'Breed guide', 'Comfort settings'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد', 'سفر الحيوان', 'دليل السلالات', 'إعدادات الراحة'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },
