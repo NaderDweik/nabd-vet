@@ -37,6 +37,7 @@ export const meta: DemoMeta = {
       'Breed guide: size, energy, grooming and common issues, with two breeds compared side by side',
       'Comfort settings: text size, stronger contrast, a plain font and reduced motion',
       'Installable app that opens without a connection',
+      'Privacy centre: see, export, restore or delete everything saved on the device',
     ],
     ar: [
       'ملفات الحيوانات مع عمر محسوب من تاريخ الميلاد',
@@ -57,12 +58,13 @@ export const meta: DemoMeta = {
       'دليل السلالات: الحجم والنشاط والعناية والمشكلات الشائعة، مع مقارنة سلالتين جنباً إلى جنب',
       'إعدادات الراحة: حجم النص وتباين أقوى وخط بسيط وحركة أقل',
       'تطبيق قابل للتثبيت يفتح دون إنترنت',
+      'مركز الخصوصية: عرض كل ما حُفظ على الجهاز أو تصديره أو استعادته أو حذفه',
     ],
   },
-  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'comfort', 'offline'],
+  views: ['', 'pets', 'vaccines', 'book', 'team', 'food', 'feeding', 'age', 'medication', 'poster', 'first-aid', 'diary', 'checklist', 'travel', 'breeds', 'comfort', 'offline', 'privacy'],
   pages: {
-    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist', 'Pet travel', 'Breed guide', 'Comfort settings', 'Offline app'],
-    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد', 'سفر الحيوان', 'دليل السلالات', 'إعدادات الراحة', 'التطبيق دون إنترنت'],
+    en: ['Home', 'My pets', 'Vaccines', 'Book a visit', 'Our vets', 'Food safety', 'Feeding', 'Pet age', 'Medication', 'Lost pet poster', 'First aid', 'Pet diary', 'New pet checklist', 'Pet travel', 'Breed guide', 'Comfort settings', 'Offline app', 'Privacy centre'],
+    ar: ['الرئيسية', 'حيواناتي', 'التطعيمات', 'احجز موعداً', 'فريقنا', 'سلامة الطعام', 'التغذية', 'عمر الحيوان', 'الأدوية', 'ملصق مفقود', 'الإسعافات الأولية', 'يوميات الحيوان', 'قائمة الحيوان الجديد', 'سفر الحيوان', 'دليل السلالات', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية'],
   },
   palette: [
     { name: { en: 'Clinic green', ar: 'أخضر العيادة' }, hex: '#0f5a46' },
