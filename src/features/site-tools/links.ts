@@ -5,4 +5,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/comfort', en: 'Comfort settings', ar: 'إعدادات الراحة' },
   { hash: '#/offline', en: 'Use offline', ar: 'الاستخدام دون إنترنت' },
   { hash: '#/privacy', en: 'Your data', ar: 'بياناتك' },
+  { hash: '#/passport', en: 'Pet passport', ar: 'جواز الحيوان' },
 ];

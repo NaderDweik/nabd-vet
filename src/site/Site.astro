@@ -28,6 +28,8 @@ import { strings as clStrings } from '../features/new-pet-checklist/strings';
 import TravelPlanner from '../features/travel-planner/TravelPlanner.astro';
 import { strings as tripStrings } from '../features/travel-planner/strings';
 import BreedGuide from '../features/breed-guide/BreedGuide.astro';
+import PetPassport from '../features/pet-passport/PetPassport.astro';
+import { strings as passStrings } from '../features/pet-passport/strings';
 import { strings as breedStrings } from '../features/breed-guide/strings';
 
 interface Props { lang: 'en' | 'ar'; }
@@ -209,6 +211,7 @@ const toolLinks = [
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/checklist">{clStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/travel">{tripStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/breeds">{breedStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/passport">{passStrings[lang].link}</a>
         </div>
 
         <div class="nv-split">
@@ -438,6 +441,7 @@ const toolLinks = [
     <NewPetChecklist lang={lang} />
     <TravelPlanner lang={lang} />
     <BreedGuide lang={lang} />
+    <PetPassport lang={lang} />
 
     <!-- ================= 404 ================= -->
     <ComfortSettings lang={lang} />
