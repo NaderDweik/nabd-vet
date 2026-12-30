@@ -30,6 +30,8 @@ import { strings as tripStrings } from '../features/travel-planner/strings';
 import BreedGuide from '../features/breed-guide/BreedGuide.astro';
 import PetPassport from '../features/pet-passport/PetPassport.astro';
 import SitterSheet from '../features/sitter-sheet/SitterSheet.astro';
+import YearOfPaws from '../features/year-of-paws/YearOfPaws.astro';
+import { strings as yearStrings } from '../features/year-of-paws/strings';
 import { strings as sitStrings } from '../features/sitter-sheet/strings';
 import { strings as passStrings } from '../features/pet-passport/strings';
 import { strings as breedStrings } from '../features/breed-guide/strings';
@@ -215,6 +217,7 @@ const toolLinks = [
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/breeds">{breedStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/passport">{passStrings[lang].link}</a>
           <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/sitter">{sitStrings[lang].link}</a>
+          <a class="nv-btn nv-btn--ghost nv-btn--small" href="#/year">{yearStrings[lang].link}</a>
         </div>
 
         <div class="nv-split">
@@ -446,6 +449,7 @@ const toolLinks = [
     <BreedGuide lang={lang} />
     <PetPassport lang={lang} />
     <SitterSheet lang={lang} />
+    <YearOfPaws lang={lang} />
 
     <!-- ================= 404 ================= -->
     <ComfortSettings lang={lang} />
