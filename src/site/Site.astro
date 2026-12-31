@@ -1,4 +1,5 @@
 ---
+import Sessions from '../features/sessions/Sessions.astro';
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
@@ -455,6 +456,7 @@ const toolLinks = [
     <ComfortSettings lang={lang} />
     <OfflineApp lang={lang} />
     <PrivacyCentre lang={lang} />
+    <Sessions lang={lang} />
     <section class="nv-view nv-missing" data-view="missing" aria-labelledby="nv-h-missing" hidden>
       <div class="nv-wrap nv-missing__card">
         <p class="nv-kicker">{t.missing.kicker}</p>
